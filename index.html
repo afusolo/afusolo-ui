@@ -9567,11 +9567,8 @@ async function ocSaveField(key, val){
         if ($('ocMxBgmDir')) $('ocMxBgmDir').value = r.path;
         if ($('ocMxBgm')) $('ocMxBgm').value = 'dir';
         _bindMixOpt(); ocToast('BGM 文件夹已设为：'+r.path);
-        return;
       }
-      if (r && r.cancelled) return;
-    }catch(_){}
-    ocToast('没弹出选择框，可以直接把文件夹路径粘到输入框里');
+    }catch(e){ ocToast('选择失败：'+e.message); }
   };
   if ($('ocMixStart')) $('ocMixStart').onclick = () => ocMixStart();
   // ===== 对标复刻（独立路线）：拆参考时间轴 / 选对标视频 / 批量复刻 =====
@@ -9652,11 +9649,16 @@ async function ocSaveField(key, val){
       else ocToast('复刻完成：共 '+(s2.done||0)+' 条成片');
     }catch(e){ OC.mix = {running:false, message:'连接失败：'+e.message}; ocRender(); }
   }
-  if ($('ocRepPick')) $('ocRepPick').onclick = () => {
-    // 原生「打开文件」框在后台线程常弹不出来 → 统一用页面内文件选择器（一定会弹）
+  if ($('ocRepPick')) $('ocRepPick').onclick = async () => {
     const cur = ($('ocRepVideo') && $('ocRepVideo').value.trim()) || '';
-    OCDIR.cb = pth => { if ($('ocRepVideo')) $('ocRepVideo').value = pth; ocToast('已选对标视频：'+String(pth).split(/[\\/]/).pop()); };
-    ocDirOpen(cur, 'file');
+    try{
+      const r = await fetch('/api/onecut/pick-file',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({initial:cur, title:'选择对标视频'})}).then(x=>x.json());
+      if (r && r.ok && r.path){
+        if ($('ocRepVideo')) $('ocRepVideo').value = r.path;
+        ocToast('已选对标视频：'+String(r.path).split(/[\\/]/).pop());
+      }
+    }catch(e){ ocToast('选择失败：'+e.message); }
   };
   if ($('ocRepAnalyze')) $('ocRepAnalyze').onclick = async () => {
     const p = (OC.data && OC.data.project) || {};
@@ -9701,11 +9703,8 @@ async function ocSaveField(key, val){
     try{
       const r = await fetch('/api/onecut/pick-folder',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({initial:cur, title:'选择素材文件夹'})}).then(x=>x.json());
-      if (r && r.ok && r.path){ ocAddMatDir(r.path); return; }
-      if (r && r.cancelled) return;
-    }catch(_){}
-    OCDIR.cb = pth => { ocAddMatDir(pth); };
-    ocDirOpen(cur);
+      if (r && r.ok && r.path) ocAddMatDir(r.path);
+    }catch(e){ ocToast('选择失败：'+e.message); }
   };
   if ($('ocMaterials')) $('ocMaterials').onkeydown = e => {
     if (e.key === 'Enter'){ e.preventDefault(); const v = $('ocMaterials').value.trim(); if (v) ocAddMatDir(v); }
@@ -9719,12 +9718,8 @@ async function ocSaveField(key, val){
     try{
       const r = await fetch('/api/onecut/pick-folder',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({initial:cur, title:'选择成片存放位置'})}).then(x=>x.json());
-      if (r && r.ok && r.path){ ocSetOutputDir(r.path); return; }
-      if (r && r.cancelled) return;
-    }catch(_){}
-    // 原生选择框不可用时，退回页面内选择弹层
-    OCDIR.cb = pth => { ocSetOutputDir(pth); };
-    ocDirOpen(cur);
+      if (r && r.ok && r.path) ocSetOutputDir(r.path);
+    }catch(e){ ocToast('选择失败：'+e.message); }
   };
   if ($('ocOpenOut')) $('ocOpenOut').onclick = async () => {
     const pj = (OC.data && OC.data.project) || {};
