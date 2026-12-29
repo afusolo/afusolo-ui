@@ -1,0 +1,22 @@
+{
+ "version": "20261229.01",
+ "built_at": 1798505625,
+ "files": {
+  "index.html": {
+   "sha256": "3c965a97443261e0eac0bffddf3bca3b9e725abe00948f814c605cba5dce4bd2",
+   "size": 611252
+  },
+  "pico.min.css": {
+   "sha256": "fbc9a63fc9fc9f72d12fd7fc9806e11fa9f77ae4f9cad146b27003a1119ba3db",
+   "size": 83319
+  },
+  "favicon.png": {
+   "sha256": "4c03726e70ec0dae053b77b9c6c209fc7cb426ab381eac4f9b8eb40aabfa69ac",
+   "size": 131385
+  },
+  "icon.png": {
+   "sha256": "01584e826c9a59d120a784f3b5eedfd1ce1d33945ffa1758c15ec8d7aafda97d",
+   "size": 448892
+  }
+ }
+}
