@@ -40,10 +40,28 @@
   /* ============ 侧栏 ============ */
   .sidebar{width:var(--sbw);min-width:var(--sbw);flex:none;background:var(--sidebar);
            border-right:0;display:flex;flex-direction:column;padding:14px 12px;gap:6px;overflow:hidden}
-  .brand{display:flex;align-items:center;gap:8px;padding:2px 6px 8px}
-  .brand img{width:26px;height:26px;display:block}
+  .brand{display:block;padding:9px 10px;margin-bottom:4px;border:1px solid var(--line);border-radius:13px;background:var(--panel);
+         cursor:pointer;transition:border-color .15s var(--ease),box-shadow .15s var(--ease),transform .12s var(--ease)}
+  .brand:hover{border-color:var(--accent);box-shadow:var(--shadow-1)}
+  .brand:active{transform:scale(.995)}
+  .brand.on{border-color:var(--accent);box-shadow:inset 2px 0 0 var(--accent)}
+  .brandTop{display:flex;align-items:center;gap:8px}
+  .brand img{width:26px;height:26px;display:block;border-radius:7px}
   .brand b{font-size:15px;font-weight:600;letter-spacing:.4px}
-  .brand span{font-size:12px;color:var(--muted);margin-left:auto}
+  .brand #verTag{font-size:12px;color:var(--muted);margin-left:auto}
+  .brandCaret{font-style:normal;color:var(--muted);font-size:15px;line-height:1;flex:none;transition:transform .15s var(--ease),color .15s var(--ease)}
+  .brand:hover .brandCaret{color:var(--accent-text);transform:translateX(2px)}
+  .bMini{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-family:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,monospace;font-variant-numeric:tabular-nums;min-width:0}
+  .bmTop{display:flex;align-items:center;gap:6px;line-height:1.1;min-width:0}
+  .bmDot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok);flex:none}
+  .bMini.busy .bmDot{background:var(--warn);box-shadow:0 0 6px var(--warn)}
+  .bmMod{flex:1;min-width:0;font-size:11.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bMini.busy .bmMod{color:var(--accent-text)}
+  .bmEl{flex:none;font-size:11px;color:var(--muted);letter-spacing:.3px}
+  .bmTask{margin-top:5px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+  .bmMet{margin-top:4px;display:flex;gap:8px;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+  .bmMet b{color:var(--text);font-weight:600;font-family:inherit}
+  .bMini.off .bmMet{display:none}
 
   .btn{border:1px solid var(--line);background:var(--panel);color:var(--text);
        border-radius:9px;padding:8px 10px;text-align:left}
@@ -1025,11 +1043,10 @@
   *::-webkit-scrollbar-thumb:hover{background:var(--muted);border:2px solid transparent;background-clip:content-box}
 
   .sidebar{background:linear-gradient(180deg,var(--sidebar) 55%,var(--bg))}
-  .brand{padding:2px 6px 10px}
   .brand b{font-size:15.5px;letter-spacing:.5px;
            background:linear-gradient(100deg,var(--text) 20%,var(--accent-text));
            -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .brand span{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 7px;line-height:17px;color:var(--muted)}
+  .brand #verTag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 7px;line-height:17px;color:var(--muted);margin-left:auto}
   .btn{transition:background .16s var(--ease),border-color .16s var(--ease),transform .12s var(--ease),box-shadow .16s var(--ease)}
   .btn:active{transform:scale(.985)}
   .btn.primary{background:linear-gradient(135deg,var(--accent) 60%,var(--accent-text));
@@ -1465,6 +1482,44 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 #stUniBar #icZoomOut,#stUniBar #icZoomIn{width:28px;min-width:28px;padding:0}
 #stUniBar .stNote{font-size:11.5px;color:var(--muted);white-space:nowrap}
 
+/* 授权监控器登录门（页面本身由服务端按需下发，客户端 exe 不含） */
+.monLogin{display:flex;justify-content:center;padding:22px 0 40px}
+.monLoginCard{width:100%;max-width:390px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow-1)}
+.monLoginCard h4{margin:0 0 6px;font-size:15px}
+.monLoginCard .sub{margin:0 0 12px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.monLoginCard label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.monLoginCard input{width:100%;margin:0 0 2px}
+.monErr{font-size:12px;color:var(--danger);min-height:15px;margin:6px 0 10px;word-break:break-word}
+.monLoading{padding:30px 0;text-align:center;color:var(--muted);font-size:13px}
+
+/* ===== 顶部大板块 viewBoard：授权监控器 / 任务调度台 ===== */
+.boardHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.boardHead h3{margin:0}
+.boardSeg{margin-left:auto;margin-bottom:0}
+.boardPanel{min-width:0}
+.desk{background:#0d1017;border:1px solid #1e2636;border-radius:14px;padding:14px 16px 16px;margin:2px 0 12px;
+      box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 6px 18px rgba(0,0,0,.18);color:#c7d3e3;
+      font-family:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,monospace;font-variant-numeric:tabular-nums;position:relative;overflow:hidden}
+.desk::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.deskLed{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:1.6px;color:#7f8ea6;margin-bottom:12px;text-transform:uppercase}
+.dkDot{width:8px;height:8px;border-radius:50%;background:#36d07a;box-shadow:0 0 8px #36d07a;flex:none}
+.desk.busy .dkDot{background:#ffb020;box-shadow:0 0 9px #ffb020}
+.desk.busy #dkState{color:#ffcf6b}
+.desk.busy .dkV{color:#ffe0a3;text-shadow:0 0 10px rgba(255,176,32,.35)}
+.desk.busy .dkV.num{color:#ffd27a}
+.dkClock{margin-left:auto;color:#5d6b82;letter-spacing:.8px}
+.deskTiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.dkTile{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:9px 11px;min-width:0}
+.dkTile.wide{grid-column:span 2}
+.dkTile label{display:block;font-size:10px;letter-spacing:1.2px;color:#6d7d96;margin-bottom:6px}
+.dkV{font-size:20px;font-weight:600;color:#d8e4f4;line-height:1.15;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkV.num{color:#7be3a4;text-shadow:0 0 10px rgba(123,227,164,.28)}
+.dkV.sm{font-size:13.5px;font-weight:500;line-height:1.45;white-space:normal;font-family:system-ui,"Microsoft YaHei",sans-serif;letter-spacing:0}
+.dkS{margin-top:5px;font-size:10.5px;color:#6d7d96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1180px){.deskTiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){.deskTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* ===== 任务调度台（GPU 互斥调度） ===== */
 .schedHero{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .schedGpu{flex:1 1 380px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -1705,9 +1760,16 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 </div>
 <div class="app">
   <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <img src="/icon.png" alt="">
-      <b>AfuSolo</b><span id="verTag">v1.3</span>
+    <div class="brand" id="brandBtn" title="点开：授权监控器 / 任务调度台">
+      <div class="brandTop">
+        <img src="/icon.png" alt="">
+        <b>AfuSolo</b><span id="verTag">v1.3</span><i class="brandCaret">›</i>
+      </div>
+      <div class="bMini" id="brMini">
+        <div class="bmTop"><span class="bmDot"></span><span class="bmMod" id="bmMod">读取中…</span><span class="bmEl" id="bmEl"></span></div>
+        <div class="bmTask" id="bmTask">GPU 调度状态</div>
+        <div class="bmMet" id="bmMet"></div>
+      </div>
     </div>
 
     <button class="btn primary" id="newBtn">＋ 新建会话</button>
@@ -1715,7 +1777,6 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
     <div class="navitem on" data-view="chat"><span class="ico">💬</span>对话</div>
     <div class="navitem" data-view="studio"><span class="ico">🎬</span>短剧工作台</div>
     <div class="navitem" data-view="onecut"><span class="ico">✂️</span>一刀不剪</div>
-    <div class="navitem" data-view="sched"><span class="ico">🎛</span>任务调度台</div>
     <div class="navitem" data-view="auto"><span class="ico">⏱</span>定时任务</div>
     <div class="navitem" data-view="settings"><span class="ico">⚙</span>设置</div>
 
@@ -2350,9 +2411,26 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
     </div>
 
     <!-- 任务调度台 -->
-    <div class="view" id="viewSched" style="display:none">
+    <!-- 顶部大板块（头像 + 版本号）点进来：授权监控器（仅管理员）/ 任务调度台 -->
+    <div class="view" id="viewBoard" style="display:none">
       <div class="page"><div class="inner">
-        <h3>任务调度台</h3>
+        <div class="boardHead">
+          <h3 id="boardTitle">任务调度台</h3>
+          <div class="setSeg boardSeg" id="boardSeg"></div>
+        </div>
+        <div class="boardPanel" id="bmpMonitor" style="display:none"></div>
+        <div class="boardPanel" id="bmpSched">
+        <div class="desk" id="desk">
+          <div class="deskLed"><span class="dkDot"></span><span id="dkState">IDLE</span><span class="dkClock" id="dkClock"></span></div>
+          <div class="deskTiles">
+            <div class="dkTile"><label>GPU 占用</label><div class="dkV" id="dkMod">—</div><div class="dkS" id="dkSince">—</div></div>
+            <div class="dkTile wide"><label>当前任务</label><div class="dkV sm" id="dkTask">—</div><div class="dkS" id="dkProg">—</div></div>
+            <div class="dkTile"><label>利用率</label><div class="dkV num" id="dkUtil">—</div></div>
+            <div class="dkTile"><label>显存</label><div class="dkV num" id="dkMem">—</div><div class="dkS" id="dkMemS">—</div></div>
+            <div class="dkTile"><label>温度</label><div class="dkV num" id="dkTemp">—</div></div>
+            <div class="dkTile"><label>已占用</label><div class="dkV num" id="dkElapsed">—</div></div>
+          </div>
+        </div>
         <div class="sub">GPU 同一时刻只借给一个板块：有板块在跑 GPU 任务时，其他板块的 GPU 操作会被拦下；任务结束自动释放，也可以手动强制释放。</div>
         <div class="schedHero">
           <div class="schedGpu" id="schedGpu">
@@ -2368,6 +2446,7 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
         <div class="schedGrid" id="schedGrid"></div>
         <div class="ocSecHead" style="margin-top:22px"><h4>调度记录</h4><span class="desc" id="schedHistHint">最近 30 条</span></div>
         <div class="schedHist" id="schedHist"></div>
+        </div>
       </div></div>
     </div>
 
@@ -2739,6 +2818,7 @@ function renderState(){
     : '简洁：工具只显示一行决策/结果，输出点一下才展开';
   feed.classList.toggle('detail', !!S.detail);
   [...document.querySelectorAll('.navitem')].forEach(n => n.classList.toggle('on', n.dataset.view === curView));
+  { const bb = $('brandBtn'); if (bb) bb.classList.toggle('on', curView === 'board'); }
   [...$('modeSeg').children].forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
   if (S.model){
     const want = S.provider + ':' + S.model;
@@ -2756,7 +2836,7 @@ function showView(v){
   // 短剧工作台 / 一刀不剪自带完整工作区，顶部「对话 / 画布 + 后台任务」这一条不需要
   const tb = document.querySelector('.topbar');
   if (tb) tb.style.display = (v === 'studio' || v === 'onecut') ? 'none' : '';
-  for (const k of ['Chat','Canvas','Studio','Onecut','Sched','Auto','Settings'])
+  for (const k of ['Chat','Canvas','Studio','Onecut','Board','Auto','Settings'])
     $('view'+k).style.display = (v === k.toLowerCase()) ? 'flex' : 'none';
   [...$('mainTabs').children].forEach(b =>
     b.classList.toggle('on', b.dataset.view === (v === 'canvas' ? 'canvas' : 'chat')));
@@ -2773,7 +2853,7 @@ function showView(v){
   if (v === 'studio'){ initStudioPack(); }
   if (v === 'onecut') loadOnecut();
   if (v === 'studio' || v === 'onecut'){ try { depLoad(); } catch(_){} }
-  if (v === 'sched') loadSched();
+  if (v === 'board') boardOpen();
   if (v === 'settings') setSettingsTab(settingsTab);
   if (v === 'auto') loadAuto();
   if (v === 'settings') loadModels();
@@ -3193,6 +3273,153 @@ function schedFmt(el){
   const h = Math.floor(el / 3600), m = Math.floor((el % 3600) / 60), s = el % 60;
   return (h ? h + ' 小时 ' : '') + ((h || m) ? m + ' 分 ' : '') + s + ' 秒';
 }
+/* ---------- 顶部大板块：侧栏小电子表 + 任务调度台电子表 + 授权监控器入口 ---------- */
+const BOARD = {st: null, tab: ''};
+
+function schedClock(el){
+  el = Math.max(0, Math.floor(el || 0));
+  const h = Math.floor(el / 3600), m = Math.floor((el % 3600) / 60), s = el % 60;
+  return [h, m, s].map(x => String(x).padStart(2, '0')).join(':');
+}
+
+/* 侧栏顶部大板块里的简略信息（2 秒刷新，跟调度台同源） */
+function schedMiniPaint(d){
+  const box = $('brMini'); if (!box) return;
+  const g = d.gpu || {}, h = d.holder;
+  box.classList.toggle('busy', !!h);
+  box.classList.toggle('off', !g.available);
+  $('bmMod').textContent = !g.available ? '未检测到 NVIDIA 显卡'
+    : (h ? ((h.icon ? h.icon + ' ' : '') + h.module_name + ' · 占用中') : 'GPU 空闲 · 可调度');
+  $('bmEl').textContent = h ? schedClock(h.elapsed) : '';
+  $('bmTask').textContent = !g.available ? '当前机器没有 NVIDIA 显卡'
+    : (h ? (h.task || 'GPU 任务进行中') : '当前没有板块在占用 GPU');
+  $('bmMet').innerHTML = g.available
+    ? '<span>U <b>' + Math.round(g.util || 0) + '%</b></span><span>M <b>' + Math.round(g.mem_used || 0) + '/' + Math.round(g.mem_total || 0) + 'M</b></span><span>T <b>' + Math.round(g.temp || 0) + '\u00b0</b></span>'
+    : '';
+}
+
+/* 任务调度台子板块顶部的电子表总览 */
+function deskPaint(d){
+  const box = $('desk'); if (!box) return;
+  const g = d.gpu || {}, h = d.holder;
+  box.classList.toggle('busy', !!h);
+  $('dkState').textContent = !g.available ? 'NO GPU' : (h ? 'BUSY' : 'IDLE');
+  $('dkClock').textContent = new Date().toTimeString().slice(0, 8);
+  $('dkMod').textContent = !g.available ? '无显卡' : (h ? ((h.icon ? h.icon + ' ' : '') + h.module_name) : '空闲');
+  $('dkSince').textContent = h ? ('自 ' + (h.since_text || '—') + ' 开始') : '没有板块占用';
+  $('dkTask').textContent = !g.available ? '未检测到 NVIDIA 显卡'
+    : (h ? (h.module_name + ' · ' + (h.task || 'GPU 任务')) : '等待任务…');
+  $('dkProg').textContent = h ? (h.auto ? '自动登记占用' : '程序申请占用 · 结束后自动释放') : '';
+  $('dkUtil').textContent = g.available ? Math.round(g.util || 0) + '%' : '—';
+  $('dkMem').textContent = g.available ? Math.round(g.mem_used || 0) + 'M' : '—';
+  $('dkMemS').textContent = g.available ? ('总显存 ' + (Math.round(g.mem_total || 0) / 1024).toFixed(1) + ' GB') : '';
+  $('dkTemp').textContent = g.available ? Math.round(g.temp || 0) + '\u00b0C' : '—';
+  $('dkElapsed').textContent = h ? schedClock(h.elapsed) : '--:--:--';
+}
+
+async function boardOpen(force){
+  let st = {};
+  try{
+    const r = await fetch('/api/server/status' + (force ? '?force=1' : ''));
+    st = await r.json();
+  }catch(e){ st = {}; }
+  BOARD.st = st || {};
+  const tabs = [];
+  if (st && st.admin_enabled) tabs.push({id: 'monitor', label: '🛡 授权监控器'});
+  tabs.push({id: 'sched', label: '🎛 任务调度台'});
+  const seg = $('boardSeg');
+  seg.innerHTML = tabs.map(t => '<button type="button" data-bt="' + t.id + '">' + t.label + '</button>').join('');
+  seg.style.display = tabs.length > 1 ? '' : 'none';
+  [...seg.children].forEach(b => b.onclick = () => boardSetTab(b.dataset.bt));
+  let want = BOARD.tab;
+  if (!tabs.some(t => t.id === want)) want = (st && st.admin_enabled) ? 'monitor' : 'sched';
+  boardSetTab(want, true);
+  loadSched();
+}
+
+function boardSetTab(t, keep){
+  BOARD.tab = t;
+  [...($('boardSeg').children || [])].forEach(b => b.classList.toggle('on', b.dataset.bt === t));
+  $('bmpSched').style.display = t === 'sched' ? '' : 'none';
+  $('bmpMonitor').style.display = t === 'monitor' ? '' : 'none';
+  $('boardTitle').textContent = t === 'monitor' ? '授权监控器' : '任务调度台';
+  if (t === 'monitor') mountMonitor();
+  if (t === 'sched' && !keep) loadSched();
+}
+
+/* 授权监控器：脚本本身不在客户端 exe 里，登录管理员后从服务端按需拉取 */
+async function mountMonitor(){
+  const box = $('bmpMonitor'); if (!box) return;
+  const st = BOARD.st || {};
+  if (!st.online){
+    box.innerHTML = '<div class="monLogin"><div class="monLoginCard"><h4>🛡 授权监控器</h4>' +
+      '<div class="sub">' + (st.configured === false ? '当前版本未配置授权服务端地址。' : '连不上授权服务端（' + esc(st.url || 'api.afusolo.vip') + '）。国内直连需要开启代理（魔法）后再试。') + '</div>' +
+      '<div class="monErr" style="margin:0 0 10px">' + esc(st.url || '') + '</div>' +
+      '<button class="btn" id="monRetry" type="button">重新检测</button></div></div>';
+    const b = $('monRetry'); if (b) b.onclick = () => boardOpen(true);
+    return;
+  }
+  if (!st.admin){
+    box.innerHTML = '<div class="monLogin"><div class="monLoginCard"><h4>🛡 授权监控器</h4>' +
+      '<div class="sub">仅发布端（管理员）可见。请用 NAS 服务端的管理员账号登录。</div>' +
+      '<label for="monUser">管理员账号</label><input id="monUser" type="text" value="' + esc(st.username || 'admin') + '" autocomplete="username">' +
+      '<label for="monPass">管理员密码</label><input id="monPass" type="password" autocomplete="current-password" placeholder="管理员密码">' +
+      '<div class="monErr" id="monErr"></div>' +
+      '<button class="btn primary" id="monLoginBtn" type="button">登录</button></div></div>';
+    const go = async () => {
+      const u = ($('monUser').value || '').trim(), pw = $('monPass').value || '';
+      if (!pw){ $('monErr').textContent = '请输入密码'; return; }
+      const btn = $('monLoginBtn'); btn.disabled = true; btn.textContent = '登录中…';
+      try{
+        const r = await fetch('/api/server/login', {method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({username: u, password: pw})});
+        const d = await r.json();
+        if (!d.ok){ $('monErr').textContent = d.error || '登录失败'; btn.disabled = false; btn.textContent = '登录'; return; }
+        toast('管理员已登录');
+        BOARD.tab = 'monitor';
+        boardOpen(true);
+      }catch(e){ $('monErr').textContent = '登录失败：' + e.message; btn.disabled = false; btn.textContent = '登录'; }
+    };
+    $('monLoginBtn').onclick = go;
+    $('monPass').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+    return;
+  }
+  box.innerHTML = '<div class="monLoading">正在加载授权监控器…</div>';
+  try{
+    if (!window.AdminMonitor){
+      await new Promise((res, rej) => {
+        const sc = document.createElement('script');
+        sc.src = '/api/server/admin/monitor.js?v=' + Date.now();
+        sc.onload = () => res();
+        sc.onerror = () => rej(new Error('脚本加载失败'));
+        document.head.appendChild(sc);
+      });
+    }
+    if (!window.AdminMonitor) throw new Error('监控器脚本未就绪');
+    window.AdminMonitor.mount(box, {
+      api: async (path, opts) => {
+        const o = Object.assign({method: 'GET', headers: {}}, opts || {});
+        if (o.body && typeof o.body !== 'string'){ o.body = JSON.stringify(o.body); o.headers['Content-Type'] = 'application/json'; }
+        const r = await fetch('/api/server/admin/' + path, o);
+        let d = null; try{ d = await r.json(); }catch(e){}
+        if (r.status === 401){ BOARD.tab = ''; boardOpen(true); throw new Error('登录已过期，请重新登录'); }
+        return d || {ok: false, error: '服务端返回异常'};
+      },
+      esc: esc,
+      toast: toast,
+      logout: async () => {
+        try{ await fetch('/api/server/logout', {method: 'POST'}); }catch(e){}
+        BOARD.tab = ''; toast('已退出管理员'); boardOpen(true);
+      }
+    });
+  }catch(e){
+    box.innerHTML = '<div class="monLogin"><div class="monLoginCard"><h4>🛡 授权监控器</h4>' +
+      '<div class="sub">监控器加载失败：' + esc(e.message || e) + '</div>' +
+      '<button class="btn" id="monRetry2" type="button">重试</button></div></div>';
+    const b = $('monRetry2'); if (b) b.onclick = () => mountMonitor();
+  }
+}
+
 async function loadSched(){
   try{
     const r = await fetch('/api/sched/status');
@@ -3202,6 +3429,8 @@ async function loadSched(){
 }
 function schedPaint(d){
   if (!d || !d.ok) return;
+  try { schedMiniPaint(d); deskPaint(d); } catch(_){}
+  if (!$('schedGpu')) return;
   const g = d.gpu || {};
   const busy = !!d.holder;
   $('schedGpu').classList.toggle('busy', busy);
@@ -3270,7 +3499,7 @@ async function schedRelease(){
     loadSched();
   }catch(e){ toast('释放失败：' + e.message); }
 }
-setInterval(() => { if (curView === 'sched') loadSched(); }, 2000);
+setInterval(() => { try { loadSched(); } catch(_){} }, 2000);
 
 /* ---------- 设置页 ---------- */
 
@@ -4090,6 +4319,7 @@ $('input').addEventListener('input', e => { e.target.style.height='auto';
 document.querySelectorAll('.navitem').forEach(n => {
   n.onclick = () => { showView(n.dataset.view); $('sidebar').classList.remove('open'); };
 });
+{ const bb = $('brandBtn'); if (bb) bb.onclick = () => { showView('board'); $('sidebar').classList.remove('open'); }; }
 
 $('newBtn').onclick = async () => {
   const r = await fetch('/api/workspaces'); const d = await r.json();
