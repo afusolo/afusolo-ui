@@ -1,11 +1,11 @@
 {
- "version": "20261229.09",
- "built_at": 1798556255,
- "notes": "一刀不剪新增对标复刻路线，项目支持删除并接入 AI 镜头，整理界面细节。",
+ "version": "20261229.10",
+ "built_at": 1798556822,
+ "notes": "一刀不剪新增对标复刻路线，项目支持删除并接入 AI 镜头，版本更新增加进度显示。",
  "files": {
   "index.html": {
-   "sha256": "9f068fbdbc044aaae5661e21d0d82fd13cdc258c495a445cc746d9973399fadc",
-   "size": 685638
+   "sha256": "b79aa72e5dbd2cec66f54a8b3a370c6479e201b158961caebc3ae0ad05eefc35",
+   "size": 687047
   },
   "pico.min.css": {
    "sha256": "fbc9a63fc9fc9f72d12fd7fc9806e11fa9f77ae4f9cad146b27003a1119ba3db",
