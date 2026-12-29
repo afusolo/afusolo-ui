@@ -1294,6 +1294,26 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
   border:1px solid var(--line);color:var(--muted);flex:none}
 .ocStage.on .badge{color:var(--accent-text);border-color:var(--accent)}
 .ocArrow{display:flex;align-items:center;justify-content:center;width:30px;flex:none;color:var(--muted);font-size:15px}
+/* 一刀不剪：两条路线（原创带货 / 对标复刻）切换 */
+.ocRouteTabs{display:flex;gap:10px;padding:10px 20px;flex:none;border-bottom:1px solid var(--line);background:var(--panel)}
+.ocRouteBtn{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:12px;padding:8px 14px;cursor:pointer;font-family:inherit;transition:all .15s;min-width:0}
+.ocRouteBtn b{font-size:13px;color:var(--text);font-weight:600}
+.ocRouteBtn span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ocRouteBtn:hover{border-color:var(--accent)}
+.ocRouteBtn.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset}
+.ocRouteBtn.on b{color:var(--accent-text)}
+.ocRStage{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:10px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--panel);cursor:pointer;transition:all .15s;position:relative}
+.ocRStage:hover{border-color:var(--accent)}
+.ocRStage.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset}
+.ocRStage .n{width:26px;height:26px;flex:none;border-radius:50%;background:var(--bg);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--muted)}
+.ocRStage.on .n{background:var(--accent);border-color:var(--accent);color:#fff}
+.ocRStage .tx{min-width:0}
+.ocRStage .tx b{display:block;font-size:12.5px;color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ocRStage .tx small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ocRStage .badge{margin-left:auto;font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--bg);flex:none;border:1px solid var(--line);color:var(--muted)}
+.ocRStage.on .badge{color:var(--accent-text);border-color:var(--accent)}
 /* 主工作区 */
 .ocBody{flex:1;min-height:0;overflow:auto;padding:20px 24px}
 .ocPane{display:none}
@@ -1468,6 +1488,8 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 #stUniBar .stUniLbl{font-size:13px;color:var(--muted);flex:none;cursor:default}
 #stUniBar #stProject{width:190px}
 #stUniBar #preNewBtn{padding:0 8px}
+#stUniBar #preDelPackBtn{padding:0 8px}
+#stUniBar #preDelPackBtn:hover{color:var(--danger);border-color:var(--danger);background:rgba(224,131,125,.12)}
 #stUniBar #stBatch{width:188px}
 #stUniBar #stTagSel{width:92px;min-width:0}
 #stUniBar #preProject{width:230px}
@@ -1693,8 +1715,9 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
   .preShotLine .preLine{flex:1 1 200px;min-width:0}
   .preShotLine .preSpk{flex:0 1 112px;min-width:96px}
   .preShotLine .preScn{flex:1 1 156px;min-width:144px;max-width:100%}
-  .preActors{display:flex;gap:4px;flex-wrap:wrap;flex:1 1 140px;min-width:0}
-  .preAct{border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:11px;padding:3px 8px;border-radius:999px}
+  .preActors{display:flex;gap:4px;flex-wrap:wrap;flex:1 1 140px;min-width:0;align-items:center}
+  .ocField>.preActors{flex:0 0 auto;width:100%}
+  .preAct{border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:11px;line-height:1.3;padding:3px 8px;border-radius:999px;flex:0 0 auto;align-self:center}
   .preAct.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text)}
   .preShot .ocInp{width:100%;min-width:0}
   .preShot .preDur{padding-left:6px;padding-right:2px}
@@ -2021,6 +2044,7 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
             <span class="stUniLbl" title="项目包：同一部剧的编剧台内容 + 抽卡批次 + 成片">📦</span>
             <select id="stProject" class="stSel" title="切换项目包（编剧台内容 + 抽卡批次 + 成片 一体）"></select>
             <button class="minibtn" id="preNewBtn" title="新建项目包（在编剧台建同名项目；打包送进短剧工作台后，同名批次和成片都归到这个包里）">＋</button>
+            <button class="minibtn" id="preDelPackBtn" title="删除当前项目包（编剧台内容 + 剧集包 + 抽卡批次 + 成片 一并删除）">🗑</button>
           </div>
           <div class="stUniGrp on" data-for="cards">
             <span id="stPreSrc" class="stPreSrc" style="display:none"></span>
@@ -2357,10 +2381,15 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
       <div class="ocWrap">
         <div class="ocTop">
           <h3><span class="ocIco">✂️</span>一刀不剪</h3>
-          <span class="ocSub">一个产品 → 卖点 → 裂变 N 条文案 → 自动混剪成片</span>
+          <span class="ocSub">两条路线：原创带货（产品→卖点→裂变文案→混剪）｜ 对标复刻（拆爆款→换素材→用对标原声出片）</span>
           <span class="ocSp"></span>
           <select id="ocProject" class="ocSel" title="切换项目"></select>
           <button class="ocBtn mini" id="ocNewBtn" title="新建项目">＋ 新建</button>
+          <button class="ocBtn mini danger" id="ocDelBtn" title="删除当前项目（整个项目目录：产品包/文案/成片记录/参考时间轴都删掉）">🗑 删除</button>
+        </div>
+        <div class="ocRouteTabs" id="ocRouteTabs">
+          <button type="button" class="ocRouteBtn on" data-route="original"><b>🎬 原创带货</b><span>产品卖点 → 裂变文案 → 混剪出片</span></button>
+          <button type="button" class="ocRouteBtn" data-route="replica"><b>🎯 对标复刻</b><span>拆爆款片 → 换自己素材 → 直接用对标原声出片（不用写文案）</span></button>
         </div>
         <div class="ocPipe" id="ocPipe">
           <div class="ocStage on" data-stage="0"><span class="n">1</span><div class="tx"><b>产品与卖点</b><small id="ocS0Sub">填产品，搜市面卖点</small></div><span class="badge" id="ocS0Badge">0</span></div>
@@ -2369,7 +2398,7 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
           <div class="ocArrow">›</div>
           <div class="ocStage" data-stage="2"><span class="n">3</span><div class="tx"><b>素材与成片</b><small id="ocS2Sub">本地素材 + 自动混剪出片</small></div><span class="badge" id="ocS2Badge">0</span></div>
         </div>
-        <div class="ocBody">
+        <div class="ocBody" id="ocOrigBody">
           <!-- 阶段 1：产品与卖点 -->
           <div class="ocPane on" id="ocPane0">
             <div class="ocSecHead"><h4>① 产品包与卖点库</h4><span class="desc">填好产品名点「生成产品包」，把它拖进左下对话栏，导演就带着产品图、产品名、卖点一起干活</span><span class="ocSp"></span><button class="ocBtn mini primary" id="ocSaveProd">生成产品包</button></div>
@@ -2440,30 +2469,6 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
                   <div class="ocFormCell"><label>跨条重复控制</label><span class="ocParamNote">自动：同素材只用不同时间段，尽量不重叠</span></div>
                 </div>
               </div>
-              <div class="ocParamBlock"><div class="ocPBTitle">③′ 对标复刻（拆参考片时间轴 · 本地零积分）</div>
-                <div class="ocFormRow">
-                  <div class="ocFormCell"><label>开启对标复刻</label><select id="ocRepOn" class="ocSel"><option value="0">关 · 按文案自由语义混剪（默认）</option><option value="1">开 · 按参考片镜头时间轴 + 顺序批量复刻</option></select></div>
-                  <div class="ocFormCell"><label>锁定每镜语义类型</label><select id="ocRepLock" class="ocSel"><option value="1">开 · 参考镜是污渍/擦拭/产展就配对应素材</option><option value="0">关 · 只锁时长与镜数，素材按新文案语义配</option></select></div>
-                </div>
-                <div class="ocRepBox" id="ocRepBox">
-                  <div class="ocSub">选一条对标爆款片 → 拆出镜头顺序、时长与语义 → 批量裂变时每条都按同一节奏和结构排，改文案画面跟着走、不会错位。全本地 ffmpeg + 本地 ASR，不消耗积分。</div>
-                  <div class="ocRepRow">
-                    <input id="ocRepVideo" class="ocInp" style="flex:1;min-width:0" placeholder="参考视频路径（如爆款001.mp4），可点右边选文件">
-                    <button class="ocBtn mini" id="ocRepPick" type="button">＋ 选参考视频…</button>
-                  </div>
-                  <div class="ocRepRow">
-                    <label class="ocSub">裁剪区间（秒，留空=全片）</label>
-                    <input id="ocRepStart" class="ocInp" style="width:92px" placeholder="起 如 15.07">
-                    <span class="ocSub">—</span>
-                    <input id="ocRepEnd" class="ocInp" style="width:92px" placeholder="止 如 35.33">
-                    <label class="ocSub" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="ocRepAsr" checked> 本地 ASR 转台词</label>
-                    <button class="ocBtn mini primary" id="ocRepAnalyze" type="button">🔍 拆时间轴</button>
-                    <button class="ocBtn mini" id="ocRepClear" type="button">清除</button>
-                  </div>
-                  <div class="ocRepMsg" id="ocRepMsg">还没拆参考片</div>
-                  <div class="ocRepShots" id="ocRepShots"></div>
-                </div>
-              </div>
               <div class="ocParamBlock"><div class="ocPBTitle">④ 音乐 · 音效 · 花字（网感包装）</div>
                 <div class="ocFormRow">
                   <div class="ocFormCell"><label>包装风格（字幕 + 花字）</label><select id="ocMxPack" class="ocSel"><option value="variety">综艺感 · 逐词变色 + 重点词花字贴纸（推荐）</option><option value="classic">经典 · 白字 + 金色重点词</option></select></div>
@@ -2494,12 +2499,20 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
                 </div>
               </div>
             </div>
-            <div class="ocCard">
+            <div class="ocMatAnchor" id="ocMatAnchor"></div>
+            <div class="ocCard" id="ocMatCard">
               <div class="ocField"><label>本地素材文件夹（可加多个，混剪时自动按文件夹分组匹配画面）</label>
                 <div id="ocMatList" class="ocMatList"></div>
                 <div style="display:flex;gap:8px;margin-top:6px">
                   <input id="ocMaterials" style="flex:1;min-width:0" placeholder="直接粘路径回车添加，或点右边选文件夹">
                   <button class="ocBtn mini" id="ocAddMat" type="button" title="弹出系统文件夹选择框">＋ 选择文件夹…</button>
+                </div>
+              </div>
+              <div class="ocField"><label>AI 镜头（短剧工作台抽卡出的 AI 镜头，可直接拿来混剪：按镜头文案语义配镜）</label>
+                <div id="ocAiList" class="ocMatList"></div>
+                <div style="display:flex;gap:8px;margin-top:6px">
+                  <select id="ocAiPick" class="ocSel" style="flex:1;min-width:0"><option value="">（读取短剧工作台批次…）</option></select>
+                  <button class="ocBtn mini" id="ocAiAdd" type="button">＋ 加入 AI 镜头</button>
                 </div>
               </div>
               <div class="ocField"><label>成片存放位置（系统文件夹；不选就用项目默认 output 目录）</label>
@@ -2525,16 +2538,81 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
                 <button class="ocBtn mini" id="ocMixOpenTask" type="button">打开成片目录</button>
               </div>
             </div>
-            <div class="ocDirModal" id="ocDirModal"><div class="ocDirBox">
-              <div class="ocDirHead"><b>选择文件夹</b><span class="ocSp"></span><button class="ocBtn mini" id="ocDirClose" type="button">✕</button></div>
-              <div class="ocDirPath" id="ocDirPath"></div>
-              <div class="ocDirList" id="ocDirList"></div>
-              <div class="ocDirFoot"><button class="ocBtn mini" id="ocDirUp" type="button">↑ 上一级</button><span class="ocSp"></span><button class="ocBtn mini primary" id="ocDirPick" type="button">选择此文件夹</button></div>
-            </div></div>
+            <div id="ocRendersAnchor"></div>
+            <div id="ocRendersWrap">
             <div class="ocSecHead"><h4>成片包</h4><span class="desc" id="ocRendersHint">暂无成片</span><span class="ocSp"></span><button class="ocBtn mini" id="ocRdRefresh" type="button">⟳ 刷新（自动剔除已删文件）</button></div>
             <div id="ocRenders"></div>
+            </div>
           </div>
         </div>
+        <!-- 对标复刻（独立路线：拆爆款片 → 换自己素材 → 直接用对标原声出片，不写文案） -->
+        <div id="ocRepWrap" style="display:none">
+          <div class="ocPipe" id="ocRepPipe">
+            <div class="ocRStage on" data-rstage="0"><span class="n">1</span><div class="tx"><b>选对标片 · 拆时间轴</b><small id="ocRS0Sub">选爆款视频，拆出镜头顺序/时长/台词</small></div><span class="badge" id="ocRS0Badge">0</span></div>
+            <div class="ocArrow">›</div>
+            <div class="ocRStage" data-rstage="1"><span class="n">2</span><div class="tx"><b>换自己的素材</b><small id="ocRS1Sub">本地素材 / 短剧工作台 AI 镜头</small></div><span class="badge" id="ocRS1Badge">0</span></div>
+            <div class="ocArrow">›</div>
+            <div class="ocRStage" data-rstage="2"><span class="n">3</span><div class="tx"><b>批量出片</b><small id="ocRS2Sub">直接用对标原声，画面全换</small></div><span class="badge" id="ocRS2Badge">0</span></div>
+          </div>
+          <div class="ocBody">
+            <div class="ocPane on" id="ocRepPane0">
+              <div class="ocSecHead"><h4>① 选对标片 · 拆时间轴</h4><span class="desc">选一条爆款视频 → 本地拆出每一镜的顺序 / 时长 / 台词 → 换自己的素材，直接用对标原声出片（不用写文案）</span></div>
+              <div class="ocCard">
+                <div class="ocRepBox" id="ocRepBox">
+                  <div class="ocSub">选一条对标爆款片 → 拆出镜头顺序、时长与台词 → 换自己的素材，直接用对标原声（台词/节奏/配乐都是爆款的）重新出片。全本地 ffmpeg + 本地 ASR，不消耗积分。</div>
+                  <div class="ocRepRow">
+                    <input id="ocRepVideo" class="ocInp" style="flex:1;min-width:0" placeholder="参考视频路径（如爆款001.mp4），可点右边选文件">
+                    <button class="ocBtn mini" id="ocRepPick" type="button">＋ 选对标视频…</button>
+                  </div>
+                  <div class="ocRepRow">
+                    <label class="ocSub">裁剪区间（秒，留空=全片）</label>
+                    <input id="ocRepStart" class="ocInp" style="width:92px" placeholder="起 如 15.07">
+                    <span class="ocSub">—</span>
+                    <input id="ocRepEnd" class="ocInp" style="width:92px" placeholder="止 如 35.33">
+                    <label class="ocSub" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="ocRepAsr" checked> 本地 ASR 转台词</label>
+                    <button class="ocBtn mini primary" id="ocRepAnalyze" type="button">🔍 拆时间轴</button>
+                    <button class="ocBtn mini" id="ocRepClear" type="button">清除</button>
+                  </div>
+                  <div class="ocRepMsg" id="ocRepMsg">还没拆参考片</div>
+                  <div class="ocRepShots" id="ocRepShots"></div>
+                </div>
+              </div>
+            </div>
+            <div class="ocPane" id="ocRepPane1">
+              <div class="ocSecHead"><h4>② 换成自己的素材</h4><span class="desc">对标原画面会被全部替换：这里加自己的素材文件夹（也可以从「AI 镜头」把短剧工作台抽好的镜头加进来）</span></div>
+              <div id="ocRepMatSlot"></div>
+            </div>
+            <div class="ocPane" id="ocRepPane2">
+              <div class="ocSecHead"><h4>③ 批量出片（用对标原声）</h4><span class="desc">每条都按同一对标节奏和台词、直接用对标原声，只换不同素材 → 同一爆款结构批量出片</span></div>
+              <div class="ocCard">
+                <div class="ocFormRow">
+                  <div class="ocFormCell"><label>复刻条数</label><input id="ocRepCount" class="ocSel" type="number" min="1" max="200" step="1" value="5" placeholder="填条数"></div>
+                  <div class="ocFormCell"><label>锁定每镜语义类型</label><select id="ocRepLock" class="ocSel"><option value="1">开 · 参考镜是污渍/擦拭/产展就配对应素材</option><option value="0">关 · 只锁时长与镜数</option></select></div>
+                  <div class="ocFormCell"><label>分辨率</label><select id="ocRepRes" class="ocSel"><option value="1080p">1080×1920（标准）</option><option value="720p">720×1280（快）</option><option value="540p">540×960（最快）</option></select></div>
+                  <div class="ocFormCell"><label>编码</label><select id="ocRepEnc" class="ocSel"><option value="gpu">GPU · h264_nvenc（默认，快）</option><option value="cpu">CPU · libx264（不占 GPU）</option></select></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+                  <button class="ocBtn primary" id="ocRepRun" type="button">▶ 开始批量复刻</button>
+                  <span class="ocSub" id="ocRepInfo">还没拆对标片 · 素材 0 个</span>
+                </div>
+                <div class="ocMixProg">
+                  <div class="ocMixSegs" id="ocRepSegs"></div>
+                  <div class="ocMixMsg" id="ocRepMsg2">还没有开始</div>
+                </div>
+                <div class="ocActions" id="ocRepLinks" style="display:none;justify-content:flex-start;margin-top:6px">
+                  <button class="ocBtn mini" id="ocRepOpenTask" type="button">打开成片目录</button>
+                </div>
+              </div>
+              <div id="ocRepRendersSlot"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ocDirModal" id="ocDirModal"><div class="ocDirBox">
+          <div class="ocDirHead"><b>选择文件夹</b><span class="ocSp"></span><button class="ocBtn mini" id="ocDirClose" type="button">✕</button></div>
+          <div class="ocDirPath" id="ocDirPath"></div>
+          <div class="ocDirList" id="ocDirList"></div>
+          <div class="ocDirFoot"><button class="ocBtn mini" id="ocDirUp" type="button">↑ 上一级</button><span class="ocSp"></span><button class="ocBtn mini primary" id="ocDirPick" type="button">选择此文件夹</button></div>
+        </div></div>
       </div>
     </div>
 
@@ -6351,6 +6429,40 @@ async function selectPack(id, opts){
   }
   return p;
 }
+/* 删除当前项目包：连同编剧台项目（设定图/产品图/对话）+ 剧集包 + 抽卡批次（含成片）一起彻底删除 */
+async function delPackFlow(){
+  if (!PJ.ready) await loadPacks(true);
+  const p = packOf(PJ.cur);
+  if (!p){ toast('先选一个项目包'); return; }
+  const nm = packLabel(p).replace(/（.*$/, '');
+  const lines = [];
+  if (p.has_pre) lines.push('· 编剧台项目「' + p.name + '」：设定 / 角色设定图 / 产品图 / 剧本 / 分镜 / 镜头卡 / 对话记录');
+  if (p.packs) lines.push('· 剧集包 ' + p.packs + ' 个（NAS 上的剧集包目录 + zip）');
+  if (p.batch) lines.push('· 抽卡批次「' + p.batch + '」：' + (p.batch_shots || 0) + ' 个镜头 + 已抽成片 / 合成成片 / 画布');
+  if (p.films) lines.push('· 成片 ' + p.films + ' 条' + (p.film_group ? '（成片目录「' + p.film_group + '」整个删掉）' : ''));
+  const ok = await appConfirm('删除项目「' + nm + '」？',
+    '会把这一个项目包连同里面的所有产物一并彻底删除（删掉找不回来）：\n' + (lines.join('\n') || '· 空项目包') + '\n\n其它项目包不受影响；正在抽卡的批次要先停止抽卡才能删。',
+    '彻底删除');
+  if (!ok) return;
+  let r = {};
+  try{
+    const resp = await fetch('/api/studio/project-delete', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id: p.id})});
+    r = await resp.json();
+  }catch(e){ r = {ok:false, error: (e && e.message) || String(e)}; }
+  if (!r.ok){ toast(r.error || '删除失败'); return; }
+  toast('已删除项目「' + nm + '」');
+  try{ await loadPacks(false); }catch(_){}
+  const nx = packOf(PJ.cur) || PJ.list[0] || null;
+  if (nx){
+    await selectPack(nx.id, {silent: true});
+    try{ await refreshPackView(packOf(PJ.cur)); }catch(_){}
+  } else {
+    renderPackSelect();
+    try{ applyPackToState(null); }catch(_){}
+    try{ await refreshPackView(null); }catch(_){}
+  }
+  try{ if (curView === 'studio') stcForceSync(); }catch(_){}
+}
 function stEmptyPack(box, title, desc, actText, actFn){
   if (!box) return;
   box.innerHTML = '<div class="stEmptyPack"><div class="stEpBig">📦</div><b>' + esc(title) + '</b><p>' + esc(desc) + '</p>' +
@@ -8712,6 +8824,9 @@ async function loadOnecut(){
       }catch(_){}
     }
     ocRender();
+    if (typeof ocRouteSet === 'function') ocRouteSet(OC.route || 'original', true);
+    if (typeof ocAiLoad === 'function') ocAiLoad();
+    if (OC.rep && OC.rep.load) OC.rep.load();
     if (OC.mix && OC.mix.running) ocMixPoll(d.active);
   }catch(e){ ocToast('加载失败：'+e.message); }
 }
@@ -8821,11 +8936,14 @@ function ocRender(){
   _msel('ocMxSfx', mo.sfx === false ? '0' : '1');
   _msel('ocMxHl', mo.hook_title === false ? '0' : '1');
   _msel('ocMxPack', mo.pack_style || 'variety');
-  _msel('ocRepOn', mo.replica_on ? '1' : '0');
-  _msel('ocRepLock', mo.replica_lock_cat === false ? '0' : '1');
   if ($('ocMxBgmDir')) $('ocMxBgmDir').value = mo.bgm_dir || '';
   if (typeof ocVoiceSync === 'function') ocVoiceSync();
-  if (typeof ocRepLoad === 'function') ocRepLoad();
+  // 对标复刻路线（独立设置 settings.replica）
+  const rpS = st.replica || {};
+  _msel('ocRepLock', rpS.lock_cat === false ? '0' : '1');
+  _msel('ocRepRes', rpS.resolution || mo.resolution || '1080p');
+  _msel('ocRepEnc', rpS.encoder || mo.encoder || 'gpu');
+  if ($('ocRepCount')) $('ocRepCount').value = String(rpS.count || 5);
   const fr = OC.fission || {};
   if ($('ocFissionBtn')){
     $('ocFissionBtn').disabled = !!fr.running;
@@ -8998,6 +9116,41 @@ function ocRender(){
   }
   if ($('ocMixMsg')) $('ocMixMsg').textContent = mj.message || '还没有开始';
   if ($('ocMixLinks')) $('ocMixLinks').style.display = (mj.task_dir && !mj.running) ? 'flex' : 'none';
+  // ===== 对标复刻路线（独立进度/徽标，复用同一套 /api/onecut/mix/status 任务） =====
+  if ($('ocRepSegs')){
+    const md2 = mj.done || 0, tot2 = mj.total || 0;
+    const box2 = $('ocRepSegs');
+    const inRep = (OC.route === 'replica') || /复刻/.test(String(mj.message || ''));
+    if (!tot2 || !inRep){ box2.innerHTML = ''; }
+    else {
+      const per2 = Math.max(1, Math.ceil(tot2 / 80));
+      const nseg2 = Math.ceil(tot2 / per2);
+      let h2 = '';
+      for (let k = 0; k < nseg2; k++){
+        const hi = Math.min(tot2, (k + 1) * per2);
+        let cls = 'ocMixSeg';
+        if (md2 >= hi) cls += ' on';
+        else if (mj.running && mj.stage === 'mixing' && md2 >= k * per2) cls += ' cur';
+        h2 += '<span class="' + cls + '"></span>';
+      }
+      box2.innerHTML = h2;
+    }
+  }
+  if ($('ocRepMsg2')) $('ocRepMsg2').textContent = (mj.message || '还没有开始');
+  if ($('ocRepLinks')) $('ocRepLinks').style.display = (mj.task_dir && !mj.running) ? 'flex' : 'none';
+  if ($('ocRepRun')){
+    $('ocRepRun').disabled = !!mj.running;
+    $('ocRepRun').textContent = mj.running ? '复刻处理中…' : '▶ 开始批量复刻';
+  }
+  if ($('ocRepInfo')){
+    const planN = (OC.repPlan && (OC.repPlan.shots || []).length) || 0;
+    const repRd = (rd || []).filter(x => x && String(x.file || '').indexOf('复刻') >= 0).length;
+    $('ocRepInfo').textContent = (planN ? ('参考片 '+planN+' 镜') : '还没拆对标片') + ' · 素材 ' + (ocMatDirs().length + (typeof ocAiSel === 'function' ? ocAiSel().length : 0)) + ' 个 · 复刻成片 ' + repRd + ' 条';
+  }
+  if ($('ocRS0Badge')) $('ocRS0Badge').textContent = (OC.repPlan && (OC.repPlan.shots || []).length) || 0;
+  if ($('ocRS1Badge')) $('ocRS1Badge').textContent = ocMatDirs().length + (typeof ocAiSel === 'function' ? ocAiSel().length : 0);
+  if ($('ocRS2Badge')) $('ocRS2Badge').textContent = (rd || []).filter(x => x && String(x.file || '').indexOf('复刻') >= 0).length;
+  if (typeof ocAiPaint === 'function') ocAiPaint();
 }
 const OCV = {audio:null, timer:null};
 function ocVoiceLbl(v){
@@ -9025,10 +9178,74 @@ function ocVoicePlay(eng, voice){
     }catch(_){}
   }, 180);
 }
+/* ===== 一刀不剪：两条路线切换（原创带货 / 对标复刻） ===== */
+function ocRouteSet(route, silent){
+  const r = (route === 'replica') ? 'replica' : 'original';
+  OC.route = r;
+  document.querySelectorAll('#ocRouteTabs .ocRouteBtn').forEach(b => b.classList.toggle('on', b.dataset.route === r));
+  if ($('ocPipe')) $('ocPipe').style.display = (r === 'replica') ? 'none' : '';
+  if ($('ocOrigBody')) $('ocOrigBody').style.display = (r === 'replica') ? 'none' : '';
+  if ($('ocRepWrap')) $('ocRepWrap').style.display = (r === 'replica') ? '' : 'none';
+  // 素材卡 / 成片包跟着当前路线走（同一套 DOM，切回原创时放回原位）
+  const matCard = $('ocMatCard'), matAnchor = $('ocMatAnchor'), matSlot = $('ocRepMatSlot');
+  if (matCard && matAnchor && matSlot){
+    if (r === 'replica'){ if (matCard.parentNode !== matSlot) matSlot.appendChild(matCard); }
+    else if (matCard.parentNode !== matAnchor.parentNode) matAnchor.parentNode.insertBefore(matCard, matAnchor);
+  }
+  const rw = $('ocRendersWrap'), rAnchor = $('ocRendersAnchor'), rSlot = $('ocRepRendersSlot');
+  if (rw && rAnchor && rSlot){
+    if (r === 'replica'){ if (rw.parentNode !== rSlot) rSlot.appendChild(rw); }
+    else if (rw.parentNode !== rAnchor.parentNode) rAnchor.parentNode.insertBefore(rw, rAnchor);
+  }
+  if (!silent && r === 'replica' && OC.rep && OC.rep.load) OC.rep.load();
+}
+/* ===== 一刀不剪：接通短剧工作台 AI 镜头 ===== */
+function ocAiSel(){
+  const p = (OC.data && OC.data.project) || {};
+  const st = p.settings || {};
+  return Array.isArray(st.ai_batches) ? st.ai_batches.filter(Boolean) : [];
+}
+async function ocAiLoad(){
+  try{
+    const r = await fetch('/api/onecut/studio-shots').then(x=>x.json());
+    OC.aiBatches = (r && r.batches) || [];
+  }catch(_){ OC.aiBatches = OC.aiBatches || []; }
+  ocAiPaint();
+}
+function ocAiPaint(){
+  const box = $('ocAiList'), selEl = $('ocAiPick');
+  const cur = ocAiSel();
+  if (box){
+    box.innerHTML = cur.length ? cur.map((n,i) =>
+      '<span class="ocMatChip" title="短剧工作台批次 '+esc(n)+'"><span class="p">🤖 '+esc(n)+'</span><button type="button" data-delai="'+i+'" title="移除">✕</button></span>'
+    ).join('') : '<span class="ocMatEmpty">还没有加入 AI 镜头：短剧工作台抽卡出的镜头可以在这里直接拿来混剪</span>';
+    box.querySelectorAll('[data-delai]').forEach(b => b.onclick = () => {
+      const a = ocAiSel(); a.splice(+b.dataset.delai, 1); ocAiSet(a);
+    });
+  }
+  if (selEl){
+    const bs = OC.aiBatches || [];
+    const avail = bs.filter(x => x && x.name && !cur.includes(x.name));
+    selEl.innerHTML = avail.length
+      ? avail.map(x => '<option value="'+esc(x.name)+'">'+esc(x.name)+' · '+x.shots+' 镜</option>').join('')
+      : '<option value="">（暂无可加入的短剧工作台批次）</option>';
+  }
+}
+async function ocAiSet(arr){
+  const p = (OC.data && OC.data.project) || {};
+  if (!p.name) return ocToast('先新建/选择项目');
+  const st = Object.assign({}, p.settings || {}, {ai_batches: arr});
+  await ocSaveField('settings', st);
+  ocToast(arr.length ? ('AI 镜头已更新：'+arr.length+' 个批次') : '已移除全部 AI 镜头');
+}
 function ocStage(i){
   OC.stage = i;
   document.querySelectorAll('.ocStage').forEach(s => s.classList.toggle('on', +s.dataset.stage === i));
   for (let k=0;k<3;k++){ const el=$('ocPane'+k); if (el) el.classList.toggle('on', k===i); }
+}
+function ocRepStage(i){
+  document.querySelectorAll('#ocRepPipe .ocRStage').forEach(s => s.classList.toggle('on', +s.dataset.rstage === i));
+  for (let k=0;k<3;k++){ const el=$('ocRepPane'+k); if (el) el.classList.toggle('on', k===i); }
 }
 async function ocSave(){
   const p = (OC.data && OC.data.project) || {};
@@ -9078,7 +9295,7 @@ async function ocFission(){
   }catch(e){ OC.fission = {running:false}; ocRender(); ocToast('裂变失败：'+e.message); }
 }
 /* 成片存放位置：文件夹选择弹层 / 打开目录 */
-const OCDIR = {cur:'', cb:null};
+const OCDIR = {cur:'', cb:null, mode:'dir'};
 function ocMatDirs(){
   const p = (OC.data && OC.data.project) || {};
   const st = p.settings || {};
@@ -9136,7 +9353,8 @@ async function ocSetSelCopies(arr){
 function ocDirClose(){ const m=$('ocDirModal'); if (m) m.classList.remove('on'); }
 async function ocDirLoad(path){
   try{
-    const r = await fetch('/api/onecut/ls?path='+encodeURIComponent(path||'')).then(x=>x.json());
+    const fileMode = OCDIR.mode === 'file';
+    const r = await fetch('/api/onecut/ls?path='+encodeURIComponent(path||'') + (fileMode ? '&files=1' : '')).then(x=>x.json());
     if (!r.ok) return ocToast(r.error||'读取目录失败');
     OCDIR.cur = r.path || '';
     $('ocDirPath').textContent = r.path || '此电脑';
@@ -9145,15 +9363,29 @@ async function ocDirLoad(path){
     $('ocDirPick').dataset.path = r.path || '';
     $('ocDirPick').disabled = !r.path;
     const list = r.dirs || [];
-    $('ocDirList').innerHTML = list.length ? list.map(d =>
-      '<div class="ocDirItem" data-path="'+esc(d.path)+'">📁 '+esc(d.name)+'</div>').join('')
-      : '<div class="ocDirEmpty">（这一层没有子文件夹，可直接点「选择此文件夹」）</div>';
-    $('ocDirList').querySelectorAll('.ocDirItem').forEach(el => el.onclick = () => ocDirLoad(el.dataset.path));
+    const files = fileMode ? (r.files || []) : [];
+    let html = '';
+    html += files.map(f => '<div class="ocDirItem ocDirFile" data-file="'+esc(f.path)+'">🎞 '+esc(f.name)+'</div>').join('');
+    html += list.map(d => '<div class="ocDirItem" data-path="'+esc(d.path)+'">📁 '+esc(d.name)+'</div>').join('');
+    $('ocDirList').innerHTML = html || '<div class="ocDirEmpty">（这一层没有子文件夹'+(fileMode ? '、也没有视频文件' : '')+'）</div>';
+    $('ocDirList').querySelectorAll('[data-path]').forEach(el => el.onclick = () => ocDirLoad(el.dataset.path));
+    $('ocDirList').querySelectorAll('.ocDirFile').forEach(el => el.onclick = () => {
+      const p = el.getAttribute('data-file') || '';
+      const cb = OCDIR.cb;
+      ocDirClose();
+      if (cb){ OCDIR.cb = null; try{ cb(p); }catch(_){} }
+    });
   }catch(e){ ocToast('读取目录失败：'+e.message); }
 }
-function ocDirOpen(start){
+function ocDirOpen(start, mode){
+  OCDIR.mode = (mode === 'file') ? 'file' : 'dir';
+  const t = document.querySelector('#ocDirModal .ocDirHead b');
+  if (t) t.textContent = OCDIR.mode === 'file' ? '选择对标视频（点视频文件即可选中）' : '选择文件夹';
+  if ($('ocDirPick')) $('ocDirPick').style.display = OCDIR.mode === 'file' ? 'none' : '';
   $('ocDirModal').classList.add('on');
-  ocDirLoad(/^[A-Za-z]:[\\/]/.test(start||'') ? start : '');
+  let p = String(start || '');
+  if (OCDIR.mode === 'file' && /\.[A-Za-z0-9]{2,5}$/.test(p)) p = p.replace(/[\\/][^\\/]*$/, '');
+  ocDirLoad(/^[A-Za-z]:[\\/]/.test(p) ? p : '');
 }
 function ocDirPick(){
   const p = $('ocDirPick').dataset.path || '';
@@ -9268,14 +9500,28 @@ async function ocSaveField(key, val){
       bgm_dir: ($('ocMxBgmDir') && $('ocMxBgmDir').value.trim()) || '',
       sfx: $('ocMxSfx').value === '1', hook_title: $('ocMxHl').value === '1',
       pack_style: $('ocMxPack').value,
-      replica_on: $('ocRepOn') && $('ocRepOn').value === '1',
-      replica_lock_cat: !$('ocRepLock') || $('ocRepLock').value !== '0',
     };
     const st = Object.assign({}, p.settings || {}, {mix_opts: mo});
     ocSaveField('settings', st);
   };
-  ['ocMxTts','ocMxVoice','ocMxSpeed','ocMxVoiceFx','ocMxSub','ocMxSubSize','ocMxStrip','ocMxSemantic','ocMxRes','ocMxPreset','ocMxEnc','ocMxBgm','ocMxBgmVol','ocMxSfx','ocMxHl','ocMxPack','ocRepOn','ocRepLock'].forEach(id => {
+  ['ocMxTts','ocMxVoice','ocMxSpeed','ocMxVoiceFx','ocMxSub','ocMxSubSize','ocMxStrip','ocMxSemantic','ocMxRes','ocMxPreset','ocMxEnc','ocMxBgm','ocMxBgmVol','ocMxSfx','ocMxHl','ocMxPack'].forEach(id => {
     const el = $(id); if (el) el.onchange = _bindMixOpt;
+  });
+  // 对标复刻路线参数（独立存 settings.replica）
+  const _bindRepOpt = () => {
+    const p = (OC.data && OC.data.project) || {};
+    if (!p.name) return;
+    const rp = {
+      count: Math.max(1, Math.min(200, parseInt(($('ocRepCount') && $('ocRepCount').value) || '', 10) || 5)),
+      lock_cat: !$('ocRepLock') || $('ocRepLock').value !== '0',
+      resolution: ($('ocRepRes') && $('ocRepRes').value) || '1080p',
+      encoder: ($('ocRepEnc') && $('ocRepEnc').value) || 'gpu',
+    };
+    const st = Object.assign({}, p.settings || {}, {replica: rp});
+    ocSaveField('settings', st);
+  };
+  ['ocRepCount','ocRepLock','ocRepRes','ocRepEnc'].forEach(id => {
+    const el = $(id); if (el) el.onchange = _bindRepOpt;
   });
   if ($('ocMxTts')) $('ocMxTts').addEventListener('change', () => {
     const eng = $('ocMxTts').value, v = $('ocMxVoice');
@@ -9322,21 +9568,27 @@ async function ocSaveField(key, val){
     ocToast('没弹出选择框，可以直接把文件夹路径粘到输入框里');
   };
   if ($('ocMixStart')) $('ocMixStart').onclick = () => ocMixStart();
-  // ===== 对标复刻：拆参考时间轴 / 选文件 / 轮询 =====
+  // ===== 对标复刻（独立路线）：拆参考时间轴 / 选对标视频 / 批量复刻 =====
   function ocRepPaint(plan){
     const box = $('ocRepShots'), msg = $('ocRepMsg');
-    if (!box) return;
-    const shots = (plan && plan.shots) || [];
-    if (!shots.length){ box.innerHTML=''; if(msg) msg.textContent = plan ? '已清除参考时间轴' : '还没拆参考片'; return; }
-    box.innerHTML = shots.map(s => {
-      const t = s.text ? ('<div class="st">'+esc(s.text.slice(0,26))+(s.text.length>26?'…':'')+'</div>') : '';
-      const c = s.cat ? ('<span class="sc">'+esc(s.cat)+'</span>') : '';
-      return '<div class="ocRepShot"><div><span class="sh">#'+(s.i+1)+'</span> '+Number(s.start).toFixed(2)+'–'+Number(s.end).toFixed(2)+'s ('+Number(s.dur).toFixed(2)+'s)'+c+'</div>'+t+'</div>';
-    }).join('');
-    if (msg) msg.textContent = '已拆 '+shots.length+' 镜 · 片段 '+Number(plan.clip[0]).toFixed(2)+'–'+Number(plan.clip[1]).toFixed(2)+'s'+(plan.asr?' · 含台词':' · 无台词（按画面切镜）');
-    if ($('ocRepVideo') && plan.ref && !$('ocRepVideo').value.trim()) $('ocRepVideo').value = plan.ref;
-    if ($('ocRepStart') && plan.clip && !$('ocRepStart').value.trim()) $('ocRepStart').value = plan.clip[0];
-    if ($('ocRepEnd') && plan.clip && !$('ocRepEnd').value.trim()) $('ocRepEnd').value = plan.clip[1];
+    OC.repPlan = (plan && plan.shots && plan.shots.length) ? plan : null;
+    if (box){
+      const shots = (plan && plan.shots) || [];
+      if (!shots.length){ box.innerHTML=''; if(msg) msg.textContent = plan ? '已清除参考时间轴' : '还没拆参考片'; }
+      else {
+        box.innerHTML = shots.map(s => {
+          const t = s.text ? ('<div class="st">'+esc(s.text.slice(0,26))+(s.text.length>26?'…':'')+'</div>') : '';
+          const c = s.cat ? ('<span class="sc">'+esc(s.cat)+'</span>') : '';
+          return '<div class="ocRepShot"><div><span class="sh">#'+(s.i+1)+'</span> '+Number(s.start).toFixed(2)+'–'+Number(s.end).toFixed(2)+'s ('+Number(s.dur).toFixed(2)+'s)'+c+'</div>'+t+'</div>';
+        }).join('');
+        if (msg) msg.textContent = '已拆 '+shots.length+' 镜 · 片段 '+Number(plan.clip[0]).toFixed(2)+'–'+Number(plan.clip[1]).toFixed(2)+'s'+(plan.asr?' · 含台词':' · 无台词（按画面切镜）');
+        if ($('ocRepVideo') && plan.ref && !$('ocRepVideo').value.trim()) $('ocRepVideo').value = plan.ref;
+        if ($('ocRepStart') && plan.clip && !$('ocRepStart').value.trim()) $('ocRepStart').value = plan.clip[0];
+        if ($('ocRepEnd') && plan.clip && !$('ocRepEnd').value.trim()) $('ocRepEnd').value = plan.clip[1];
+      }
+    }
+    if ($('ocRS0Badge')) $('ocRS0Badge').textContent = (OC.repPlan && (OC.repPlan.shots||[]).length) || 0;
+    if ($('ocRS0Sub')) $('ocRS0Sub').textContent = OC.repPlan ? ('已拆 '+(OC.repPlan.shots||[]).length+' 镜') : '选爆款视频，拆出镜头顺序/时长/台词';
   }
   async function ocRepLoad(){
     const p = (OC.data && OC.data.project) || {};
@@ -9362,15 +9614,43 @@ async function ocSaveField(key, val){
     };
     tick();
   }
-  if ($('ocRepPick')) $('ocRepPick').onclick = async () => {
-    const cur = ($('ocRepVideo') && $('ocRepVideo').value.trim()) || '';
+  async function ocRepRun(){
+    const p = (OC.data && OC.data.project) || {};
+    if (!p.name) return ocToast('先新建/选择项目');
+    if (OC.mix && OC.mix.running) return ocToast('正在复刻/混剪中…');
+    if (!(OC.repPlan && (OC.repPlan.shots||[]).length)){
+      await ocRepLoad();
+      if (!(OC.repPlan && (OC.repPlan.shots||[]).length)) return ocToast('还没拆对标片时间轴：先在①选对标视频并点「拆时间轴」');
+    }
+    const cnt = Math.max(1, Math.min(200, parseInt(($('ocRepCount') && $('ocRepCount').value) || '', 10) || 5));
+    const st0 = Object.assign({}, p.settings || {}, {replica: {
+      count: cnt,
+      lock_cat: !$('ocRepLock') || $('ocRepLock').value !== '0',
+      resolution: ($('ocRepRes') && $('ocRepRes').value) || '1080p',
+      encoder: ($('ocRepEnc') && $('ocRepEnc').value) || 'gpu',
+    }});
     try{
-      const r = await fetch('/api/onecut/pick-file',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({initial:cur, title:'选择对标参考视频'})}).then(x=>x.json());
-      if (r && r.ok && r.path){ if($('ocRepVideo')) $('ocRepVideo').value = r.path; return; }
-      if (r && r.cancelled) return;
+      const sr = await fetch('/api/onecut/project/save',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name:p.name, settings:st0})}).then(x=>x.json());
+      if (sr && sr.ok && sr.project) OC.data.project = sr.project;
     }catch(_){}
-    ocToast('没弹出选择框，可把视频路径直接粘到输入框');
+    OC.mix = {running:true, done:0, total:cnt, stage:'packing', message:'准备中…', task_dir:''};
+    ocRender();
+    try{
+      const r = await fetch('/api/onecut/replica/start',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({project:p.name})}).then(x=>x.json());
+      if (!r.ok){ OC.mix = {running:false, message:'启动失败：'+(r.error||'')}; ocRender(); return ocToast('启动失败：'+(r.error||'')); }
+      await ocMixPoll(p.name);
+      const s2 = OC.mix || {};
+      if (s2.error) ocToast('复刻出错：'+s2.error);
+      else ocToast('复刻完成：共 '+(s2.done||0)+' 条成片');
+    }catch(e){ OC.mix = {running:false, message:'连接失败：'+e.message}; ocRender(); }
+  }
+  if ($('ocRepPick')) $('ocRepPick').onclick = () => {
+    // 原生「打开文件」框在后台线程常弹不出来 → 统一用页面内文件选择器（一定会弹）
+    const cur = ($('ocRepVideo') && $('ocRepVideo').value.trim()) || '';
+    OCDIR.cb = pth => { if ($('ocRepVideo')) $('ocRepVideo').value = pth; ocToast('已选对标视频：'+String(pth).split(/[\\/]/).pop()); };
+    ocDirOpen(cur, 'file');
   };
   if ($('ocRepAnalyze')) $('ocRepAnalyze').onclick = async () => {
     const p = (OC.data && OC.data.project) || {};
@@ -9385,8 +9665,6 @@ async function ocSaveField(key, val){
         body:JSON.stringify({project:p.name, video:video, clip_start:cs, clip_end:ce, asr:asr})}).then(x=>x.json());
       if (!r.ok){ ocToast(r.error || '拆片失败'); return; }
       if ($('ocRepMsg')) $('ocRepMsg').textContent = '正在拆参考片镜头与时间轴…';
-      if ($('ocRepOn')) $('ocRepOn').value = '1';
-      _bindMixOpt();
       ocRepPoll();
     }catch(e){ ocToast('拆片请求失败：'+e); }
   };
@@ -9395,10 +9673,16 @@ async function ocSaveField(key, val){
     if (!p.name) return;
     try{ await fetch('/api/onecut/replica/clear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project:p.name})}); }catch(_){}
     ocRepPaint(null);
-    if ($('ocRepOn')) $('ocRepOn').value = '0';
-    _bindMixOpt();
     ocToast('已清除参考时间轴');
   };
+  if ($('ocRepRun')) $('ocRepRun').onclick = () => ocRepRun();
+  if ($('ocRepOpenTask')) $('ocRepOpenTask').onclick = async () => {
+    const d2 = (OC.mix && OC.mix.task_dir) || '';
+    if (!d2) return ocToast('还没有成片目录');
+    const r = await fetch('/api/onecut/open-folder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:d2})}).then(x=>x.json());
+    ocToast(r.ok ? '已打开成片目录' : ('打不开：'+(r.error||'')));
+  };
+  OC.rep = {paint: ocRepPaint, load: ocRepLoad, poll: ocRepPoll};
   if ($('ocRdRefresh')) $('ocRdRefresh').onclick = () => { OC.openRPkg = null; loadOnecut(); ocToast('已刷新成片包（已删文件自动剔除）'); };
   if ($('ocMixOpenTask')) $('ocMixOpenTask').onclick = async () => {
     const d2 = (OC.mix && OC.mix.task_dir) || '';
@@ -9486,35 +9770,77 @@ async function ocSaveField(key, val){
   $('ocProject').onchange = async e => {
     const r = await fetch('/api/onecut/project/active',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name:e.target.value})}).then(x=>x.json());
-    if (r.ok){ STC.batch=''; OC.data.project=r.project; stcLoad(r.active); ocRender(); }
+    if (r.ok){ STC.batch=''; OC.data.project=r.project; stcLoad(r.active); ocRender(); if (OC.rep && OC.rep.load) OC.rep.load(); if (typeof ocAiLoad === 'function') ocAiLoad(); }
+  };
+  // 路线切换：原创带货 / 对标复刻
+  document.querySelectorAll('#ocRouteTabs .ocRouteBtn').forEach(b => {
+    b.onclick = () => ocRouteSet(b.dataset.route);
+  });
+  // 对标复刻内部三步切换
+  document.querySelectorAll('#ocRepPipe .ocRStage').forEach(s => {
+    s.onclick = () => ocRepStage(+s.dataset.rstage);
+  });
+  // 删除当前项目（整个项目目录）
+  if ($('ocDelBtn')) $('ocDelBtn').onclick = async () => {
+    const p = (OC.data && OC.data.project) || {};
+    if (!p.name) return ocToast('当前没有项目可删');
+    const ok = await appConfirm('删除项目「'+p.name+'」？',
+      '会整个删除这个项目文件夹：产品包 / 卖点 '+(p.selling_points||[]).length+' 条 / 文案 '+(p.copies||[]).length+' 条 / 成片记录 '+(p.renders||[]).length+' 条 / 参考时间轴 / 对话历史，删了找不回来。\n只删一刀不剪的这个项目，不影响短剧工作台和其它项目。', '删除');
+    if (!ok) return;
+    try{
+      const r = await fetch('/api/onecut/project/delete',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name:p.name})}).then(x=>x.json());
+      if (!r.ok) return ocToast('删除失败：'+(r.error||''));
+      ocToast('已删除项目：'+p.name);
+      loadOnecut();
+    }catch(e){ ocToast('删除失败：'+e.message); }
+  };
+  // AI 镜头（短剧工作台）：加入/移除
+  if ($('ocAiAdd')) $('ocAiAdd').onclick = async () => {
+    const v = ($('ocAiPick') && $('ocAiPick').value) || '';
+    if (!v) return ocToast('没有可加入的短剧工作台批次');
+    const a = ocAiSel();
+    if (a.includes(v)) return ocToast('这个批次已经加过了');
+    a.push(v);
+    await ocAiSet(a);
   };
   $('ocNewBtn').onclick = () => {
-    showModal('新建项目','项目名固定格式：服务对象-品牌名-产品名',
+    const today = (() => { const d = new Date(); const p2 = n => String(n).padStart(2,'0'); return '' + d.getFullYear() + p2(d.getMonth()+1) + p2(d.getDate()); })();
+    showModal('新建项目','项目名固定格式：服务对象-品牌-产品-时间-制作人-起始序列号',
       '<div class="ocField"><label>服务对象（客户 / 渠道）</label><input id="ocNewA" placeholder="例：南帆"></div>'+
-      '<div class="ocField"><label>品牌名</label><input id="ocNewB" placeholder="例：答菲"></div>'+
-      '<div class="ocField"><label>产品名</label><input id="ocNewC" placeholder="例：羽绒服湿巾"></div>'+
-      '<div class="ocNewPrev">项目名：<b id="ocNewName">（三项都填后自动拼）</b></div>',
+      '<div class="ocField"><label>品牌</label><input id="ocNewB" placeholder="例：答菲"></div>'+
+      '<div class="ocField"><label>产品</label><input id="ocNewC" placeholder="例：羽绒服湿巾"></div>'+
+      '<div class="ocField"><label>时间（默认今天）</label><input id="ocNewD" placeholder="例：'+today+'"></div>'+
+      '<div class="ocField"><label>制作人</label><input id="ocNewE" placeholder="例：xcf"></div>'+
+      '<div class="ocField"><label>起始序列号（成片编号从它起）</label><input id="ocNewF" placeholder="例：001"></div>'+
+      '<div class="ocNewPrev">项目名：<b id="ocNewName">（六项都填后自动拼）</b></div>',
       async (box) => {
-        const a = box.querySelector('#ocNewA').value.trim();
-        const b = box.querySelector('#ocNewB').value.trim();
-        const c = box.querySelector('#ocNewC').value.trim();
-        if (!a || !b || !c){ ocToast('服务对象 / 品牌名 / 产品名 三项都要填'); return true; }
-        const name = [a, b, c].join('-');
+        const v = id => box.querySelector('#'+id).value.trim();
+        const a = v('ocNewA'), b = v('ocNewB'), c = v('ocNewC'), d = v('ocNewD') || today, e = v('ocNewE'), f = v('ocNewF');
+        if (!a || !b || !c || !d || !e || !f){ ocToast('服务对象 / 品牌 / 产品 / 时间 / 制作人 / 起始序列号 六项都要填'); return true; }
+        const name = [a, b, c, d, e, f].join('-');
         const r = await fetch('/api/onecut/project/create',{method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({name})}).then(x=>x.json());
-        if (r.ok){ ocToast('已新建：'+name); loadOnecut(); return false; }
+        if (r.ok){
+          const sq = parseInt(f, 10) || 1;
+          try{
+            await fetch('/api/onecut/project/save',{method:'POST',headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({name, settings: Object.assign({}, (r.project && r.project.settings) || {}, {seq_start: sq})})}).then(x=>x.json());
+          }catch(_){}
+          ocToast('已新建：'+name); loadOnecut(); return false;
+        }
         ocToast('新建失败：'+(r.error||''));
         return true;
       }, '创建');
     const box = $('modalSlot');
+    const _d = box.querySelector('#ocNewD'); if (_d && !_d.value) _d.value = today;
     const upd = () => {
-      const a = box.querySelector('#ocNewA').value.trim();
-      const b = box.querySelector('#ocNewB').value.trim();
-      const c = box.querySelector('#ocNewC').value.trim();
-      const nm = [a,b,c].filter(Boolean).join('-');
-      box.querySelector('#ocNewName').textContent = nm || '（三项都填后自动拼）';
+      const v = id => (box.querySelector('#'+id).value || '').trim();
+      const nm = ['ocNewA','ocNewB','ocNewC','ocNewD','ocNewE','ocNewF'].map(v).filter(Boolean).join('-');
+      box.querySelector('#ocNewName').textContent = nm || '（六项都填后自动拼）';
     };
-    ['#ocNewA','#ocNewB','#ocNewC'].forEach(s => { const el = box.querySelector(s); if (el) el.oninput = upd; });
+    ['#ocNewA','#ocNewB','#ocNewC','#ocNewD','#ocNewE','#ocNewF'].forEach(s => { const el = box.querySelector(s); if (el) el.oninput = upd; });
+    upd();
     const first = box.querySelector('#ocNewA'); if (first) first.focus();
   };
   $('ocAddCopy').onclick = async () => {
@@ -10330,6 +10656,7 @@ async function ocSaveField(key, val){
 
     // 顶栏：＋ 新建走统一项目包（按钮在统一工具条上，所有子视图都能点）
     $('preNewBtn').onclick = () => newProject('');
+    if ($('preDelPackBtn')) $('preDelPackBtn').onclick = () => delPackFlow();
     $('preEmptyNew').onclick = () => {
       const pk = packOf(PJ.cur);
       const nm = (pk && !pk.has_pre && (pk.batch || pk.film_group)) ? (pk.batch || pk.film_group) : '';
