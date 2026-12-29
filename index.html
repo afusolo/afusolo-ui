@@ -410,6 +410,7 @@
 
   /* ===== 顶栏「对话 / 画布」标签 ===== */
   .tabs{display:flex;gap:2px;flex:none}
+  #mainTabs{display:none!important}
   .tab{position:relative;border:0;background:transparent;color:var(--dim);font:500 14.5px/1 inherit;
     padding:6px 11px;border-radius:7px;cursor:pointer}
   .tab:hover{background:var(--hover,rgba(255,255,255,.06));color:var(--text)}
@@ -1766,6 +1767,27 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
   .depLockMsg{min-height:18px;font-size:12px;color:var(--muted);line-height:1.5;word-break:break-all}
   .depLockActs{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
   .depLockActs .btn{margin:0}
+  .depLockBar i{background:linear-gradient(90deg,var(--accent),#6fb7ff,var(--accent));background-size:220% 100%;
+    animation:depBarFlow 1.15s linear infinite}
+  @keyframes depBarFlow{0%{background-position:0% 0}100%{background-position:-220% 0}}
+  .depLockGo:disabled{opacity:.6;cursor:default}
+
+  /* ===== 全局依赖部署弹窗（首次使用 / 版本更新新增依赖） ===== */
+  .depUpdLayer{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;
+    background:rgba(8,9,13,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:24px}
+  .depUpdLayer.on{display:flex}
+  .depUpdCard{width:min(520px,96%);max-height:92vh;overflow:auto;box-sizing:border-box;background:var(--panel);
+    color:var(--text);border:1px solid var(--line);border-radius:18px;padding:22px 24px 18px;
+    box-shadow:0 24px 70px rgba(0,0,0,.5)}
+  .depUpdHead{display:flex;align-items:flex-start;gap:12px}
+  .depUpdIco{font-size:24px;line-height:1.2;flex:none}
+  .depUpdHead b{display:block;font-size:16px;font-weight:600;line-height:1.35}
+  .depUpdHead small{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .depUpdList{display:flex;flex-direction:column;gap:7px;margin:14px 0 6px}
+  .depUpdMsg{min-height:20px;font-size:12.5px;color:var(--muted);line-height:1.55;margin:6px 0 2px;word-break:break-all}
+  .depUpdActs{display:flex;justify-content:flex-end;gap:9px;margin-top:12px}
+  .depUpdActs .btn{margin:0;padding:8px 16px}
+  .depUpdBar.on{display:block}
 
   /* ============ 授权激活层（未激活/失效时全屏盖住） ============ */
   .licLayer{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px}
@@ -1790,6 +1812,21 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 </style>
 </head>
 <body>
+<div class="depUpdLayer" id="depUpdLayer">
+  <div class="depUpdCard">
+    <div class="depUpdHead"><span class="depUpdIco">🚀</span><div>
+      <b id="depUpdTitle">发现需要部署的依赖</b>
+      <small id="depUpdSub">一键部署后对应板块自动解锁，装一次就好</small>
+    </div></div>
+    <div class="depUpdList" id="depUpdList"></div>
+    <div class="depLockBar depUpdBar" id="depUpdBar"><i></i></div>
+    <div class="depUpdMsg" id="depUpdMsg"></div>
+    <div class="depUpdActs">
+      <button class="btn" id="depUpdLater" type="button">稍后再说</button>
+      <button class="btn primary" id="depUpdGo" type="button">🚀 一键部署全部</button>
+    </div>
+  </div>
+</div>
 <div class="licLayer" id="licLayer" style="display:none">
   <div class="licCard">
     <div class="licBrand"><img src="/icon.png" alt=""><b>AfuSolo</b><span id="licVer"></span></div>
@@ -2912,6 +2949,34 @@ function toast(t){ const e=$('toast'); e.textContent=t; e.style.display='block';
   clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2600); }
 
 function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* 模型显示名：和 WorkBuddy 一致的品牌大小写风格（deepseek-v4.1-flash → DeepSeek-V4.1-Flash） */
+const MODEL_PREFIX = [
+  ['deepseek','DeepSeek'],['chatgpt','ChatGPT'],['claude','Claude'],['gemini','Gemini'],['minimax','MiniMax'],
+  ['mistral','Mistral'],['mixtral','Mixtral'],['nemotron','Nemotron'],['codestral','Codestral'],['command','Command'],
+  ['doubao','Doubao'],['qwen','Qwen'],['kimi','Kimi'],['gemma','Gemma'],['llama','Llama'],['grok','Grok'],['glm','GLM'],['qwq','QwQ'],
+  ['gpt','GPT'],['mimo','MiMo'],['ernie','ERNIE'],['sonar','Sonar'],['hy','HY'],['o1','O1'],['o3','O3'],['o4','O4'],['r1','R1'],
+];
+function _mdSeg(seg){
+  if (!seg) return seg;
+  if (/^[\d.]+[a-z]*$/i.test(seg)) return seg;
+  const low = seg.toLowerCase();
+  for (const [k, disp] of MODEL_PREFIX){
+    if (low.startsWith(k) && (low.length === k.length || !/[a-z]/.test(low.charAt(k.length)) || /^[a-z]+\d/.test(low))){
+      return disp + seg.slice(k.length);
+    }
+  }
+  return /^[a-z]/.test(seg) ? seg.charAt(0).toUpperCase() + seg.slice(1) : seg;
+}
+function modelDisplayName(id){
+  let s = String(id || '').trim();
+  if (!s) return '';
+  s = s.replace(/^afu-/, '').replace(/:latest$/i, '').replace(/^maternion\//i, '').replace(/:free$/i, '-free');
+  const colon = s.split(':');
+  const pretty = colon.map(part => part.split(/[-_/ ]+/).filter(Boolean).map(_mdSeg).join('-'));
+  let out = pretty[0];
+  for (let i = 1; i < pretty.length; i++) out += (/^\d+(\.\d+)?b$/i.test(pretty[i]) ? ':' : ': ') + pretty[i];
+  return out;
+}
 
 /* ===== 后台任务查看器（像 WorkBuddy / DSH 的任务面板） ===== */
 let jobOpen = false, jobLoading = false, jobArm = {}, jobSeen = {}, jobExpanded = new Set();
@@ -3035,7 +3100,7 @@ function renderState(){
   }
   const hint = $('dockHint');
   if (hint) hint.textContent = (S.local ? '本地模型' : '远程线路') + ' · ' +
-    (S.model || '未选模型') + (S.local ? ' · 数据不出本机' : ' · 数据会离开本机（已确认）');
+    (S.model ? modelDisplayName(S.model) : '未选模型') + (S.local ? ' · 数据不出本机' : ' · 数据会离开本机（已确认）');
   $('thinkSwitch').classList.toggle('on', !!S.think);
   $('detailSwitch').classList.toggle('on', !!S.detail);
   $('detailDs').textContent = S.detail
@@ -3438,7 +3503,7 @@ function pvPaint(){
     const freeTag = (p.preset && (s.presets || []).some(x => x.id === p.preset && x.free)) ? '<span class="pvTag">有免费额度</span>' : '';
     const ms = p.models || [];
     const opts = ms.length
-      ? ms.map(m => '<option value="' + esc(m) + '"' + (m === p.model ? ' selected' : '') + '>' + esc(m) + '</option>').join('')
+      ? ms.map(m => '<option value="' + esc(m) + '"' + (m === p.model ? ' selected' : '') + '>' + esc(modelDisplayName(m)) + '</option>').join('')
       : '<option value="">（暂无模型列表，先测试）</option>';
     const builtin = !!p.builtin;
     return '<div class="pvRow" data-p="' + esc(p.name) + '">' +
@@ -3478,7 +3543,7 @@ async function pvAction(name, act, row, btn){
     try{
       const r = await fetch('/api/providers/test', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, model})});
       const d = await r.json();
-      if (d.ok) toast('连通正常：' + ((d.models || []).slice(0, 4).join('、') || 'OK'));
+      if (d.ok) toast('连通正常：' + ((d.models || []).slice(0, 4).map(modelDisplayName).join('、') || 'OK'));
       else toast('测试失败：' + (d.error || '未知错误'));
       await pvLoad();
     }catch(e){ toast('测试失败：' + e.message); }
@@ -3493,7 +3558,7 @@ async function pvAction(name, act, row, btn){
       const r = await fetch('/api/providers/default', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, model})});
       const d = await r.json();
       if (!d.ok){ toast(d.error || '设置失败'); return; }
-      toast('已设为默认：' + d.default_model);
+      toast('已设为默认：' + modelDisplayName(String(d.default_model || '').split(':').pop()));
       await loadState(); await loadModels(true); await pvLoad();
     }catch(e){ toast('设置失败：' + e.message); }
   }
@@ -3920,12 +3985,12 @@ async function loadModels(force){
   Object.entries(data).forEach(([prov, info]) => {
     const tag = info.local ? '本地' : '远程';
     (info.models || []).forEach(m => {
-      const label = m.replace(/^afu-|:latest$/g,'').replace(/^maternion\//,'');
-      const short = label.length > 24 ? label.slice(0,24) + '…' : label;
+      const label = modelDisplayName(m);
+      const short = label.length > 26 ? label.slice(0,26) + '…' : label;
       for (const box of [sel, bar]){
         const o = document.createElement('option');
         o.value = prov + ':' + m;
-        o.textContent = (box === bar ? short + '（' + tag + '）' : prov + ' · ' + label + '（' + tag + '）');
+        o.textContent = box === bar ? short : label + (info.local ? '（本地）' : '');
         box.appendChild(o);
       }
     });
@@ -3938,7 +4003,7 @@ async function setModel(spec){
     body: JSON.stringify({spec})});
   const out = await res.json();
   if (out.error){ toast(out.error); return; }
-  S = Object.assign(S, out); renderState(); loadWorkspaces(); toast('本会话模型：' + S.model);
+  S = Object.assign(S, out); renderState(); loadWorkspaces(); toast('本会话模型：' + modelDisplayName(S.model));
 }
 
 /* ---------- 会话与对话流 ---------- */
@@ -4574,7 +4639,7 @@ function showApproval(ev){
     const p = ev.plan || {};
     card.innerHTML = '<h4>数据外发确认</h4>' +
       '<div class="kv"><span>发往</span>' + esc(p.provider||'') + ' · ' + esc(p.host||'') + '</div>' +
-      '<div class="kv"><span>模型</span>' + esc(p.model||'') + '</div>' +
+      '<div class="kv"><span>模型</span>' + esc(modelDisplayName(p.model||'')) + '</div>' +
       '<div class="kv"><span>内容</span>' + (p.messages||0) + ' 条消息 · 工具结果 ' + (p.tool_results||0) + ' 条</div>' +
       '<div class="kv"><span>合计</span><b>约 ' + (p.tokens||0) + ' tokens 将离开本机</b></div>' +
       '<pre>' + esc(p.preview||'（空）') + '</pre>';
@@ -6347,7 +6412,7 @@ async function stcFillModels(){
       Object.entries(data || {}).forEach(([prov, info]) => {
         const grp = document.createElement('optgroup'); grp.label = prov + ((info || {}).local ? '（本地）' : '');
         ((info || {}).models || []).forEach(m => {
-          const o = document.createElement('option'); o.value = prov + ':' + m; o.textContent = prov + ' · ' + m;
+          const o = document.createElement('option'); o.value = prov + ':' + m; o.textContent = modelDisplayName(m);
           grp.appendChild(o);
         });
         if (grp.children.length) sel.appendChild(grp);
@@ -6359,7 +6424,7 @@ async function stcFillModels(){
   }
   const cur = STC.defaultModel || ((S && S.model) ? (S.provider + ':' + S.model) : '');
   const o0 = sel.options[0];
-  if (o0 && cur) o0.textContent = '跟随主对话（' + String(cur).split(':').pop() + '）';
+  if (o0 && cur) o0.textContent = '跟随主对话（' + modelDisplayName(String(cur).split(':').pop()) + '）';
 }
 function stcNum(n){ n = Math.max(0, Math.round(+n || 0)); return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function stcUsageText(u, secs){
@@ -10597,7 +10662,7 @@ async function ocSaveField(key, val){
 })();
 
 /* ================= 板块依赖管理器：依赖完整才解锁（按需部署） ================= */
-const DEP = { data: null, job: null, timer: null, busy: false };
+const DEP = { data: null, job: null, timer: null, busy: false, modalMode: '', modalDeps: [], lastLoad: 0 };
 
 const DEP_LOCKS = [
   { fid: 'cards',  hosts: ['stPanelCards', 'stPanelCanvas'] },
@@ -10636,7 +10701,8 @@ function depLockEl(fid, host){
 }
 
 function depPaint(){
-  if (!DEP.data) return;
+  if (DEP.data) depModalPaintList();
+  if (!DEP.data){ return; }
   for (const it of DEP_LOCKS){
     const f = depFeat(it.fid);
     const locked = !!f && f.ready === false;
@@ -10648,24 +10714,32 @@ function depPaint(){
       if (!locked) continue;
       const card = el.querySelector('.depLockCard');
       card.querySelector('.depLockTitle').textContent = '「' + (f.name || it.fid) + '」依赖未部署';
+      const deps = f.deps || [];
       const list = card.querySelector('.depLockList');
-      list.innerHTML = (f.deps || []).map(d => {
+      list.innerHTML = deps.map(d => {
         const ok = !!d.ready;
         const tip = ok ? (d.items || []).map(x => x.detail).filter(Boolean).join(' · ') : (d.reason || '');
         return '<div class="depLockItem ' + (ok ? 'ok' : 'miss') + '" title="' + esc(tip || '') + '">' +
           '<span class="st"></span><span class="nm">' + esc(d.name) + '</span>' +
           (d.size ? '<span class="sz">' + esc(d.size) + '</span>' : '') + '</div>';
       }).join('');
+      const canAuto = deps.some(d => !d.ready && d.installable);
+      const hasMissing = deps.some(d => !d.ready);
       const go = card.querySelector('.depLockGo');
-      go.style.display = (f.deps || []).some(d => !d.ready && d.installable) ? '' : 'none';
+      go.style.display = canAuto ? '' : 'none';
+      const sub = card.querySelector('.depLockSub');
+      sub.textContent = (!canAuto && hasMissing)
+        ? '缺少的是硬件条件（如 NVIDIA 显卡），无法自动部署'
+        : '部署完下面这些依赖后自动解锁；装一次就好，其它板块不受影响';
       depPaintJob(el, f);
     }
   }
+  depModalPaintJob();
 }
 
 function depPaintJob(el, f){
   const job = DEP.job;
-  const mine = !!(job && job.feature === f.id);
+  const mine = !!(job && (job.feature === f.id || (job.deps || []).indexOf(f.id) >= 0));
   const bar = el.querySelector('.depLockBar');
   const msg = el.querySelector('.depLockMsg');
   const go = el.querySelector('.depLockGo');
@@ -10685,13 +10759,145 @@ function depPaintJob(el, f){
   }
 }
 
+/* ---------- 全局弹窗：首次使用 / 版本更新新增依赖 ---------- */
+const DEP_KNOWN_KEY = 'afu_deps_known_v1';
+
+function depReadKnown(){
+  try { const raw = localStorage.getItem(DEP_KNOWN_KEY); return raw ? JSON.parse(raw) : null; } catch(_){ return null; }
+}
+
+function depWriteKnown(){
+  try {
+    if (!DEP.data) return;
+    const feat = {};
+    for (const fid of Object.keys(DEP.data.features || {})) feat[fid] = ((DEP.data.features[fid] || {}).deps || []).map(x => x.id);
+    localStorage.setItem(DEP_KNOWN_KEY, JSON.stringify({
+      version: DEP.data.version || '', deps: Object.keys(DEP.data.deps || {}), feat: feat
+    }));
+  } catch(_){}
+}
+
+function depModalShow(mode, title, sub, deps, canDeploy){
+  const layer = $('depUpdLayer');
+  if (!layer) return;
+  DEP.modalMode = mode;
+  DEP.modalDeps = deps || [];
+  $('depUpdTitle').textContent = title;
+  $('depUpdSub').textContent = sub;
+  const go = $('depUpdGo');
+  go.style.display = canDeploy ? '' : 'none';
+  go.disabled = !!DEP.busy;
+  go.textContent = mode === 'update' ? '🚀 一键部署新增依赖' : '🚀 一键部署全部';
+  if (!DEP.busy){
+    $('depUpdBar').classList.remove('on');
+    $('depUpdMsg').textContent = '';
+  }
+  depModalPaintList();
+  layer.classList.add('on');
+  depModalPaintJob();
+}
+
+function depModalHide(){
+  const layer = $('depUpdLayer');
+  if (layer) layer.classList.remove('on');
+  DEP.modalMode = '';
+}
+
+function depModalPaintList(){
+  const listEl = $('depUpdList');
+  if (!listEl || !DEP.modalDeps.length) return;
+  const depsMeta = (DEP.data && DEP.data.deps) || {};
+  listEl.innerHTML = DEP.modalDeps.map(id => {
+    const cur = depsMeta[id] || {};
+    const ok = !!cur.ready;
+    const rs = ok ? '已就绪' : (cur.reason || '未部署');
+    return '<div class="depLockItem ' + (ok ? 'ok' : 'miss') + '" title="' + esc(rs) + '">' +
+      '<span class="st"></span><span class="nm">' + esc(cur.name || id) + '</span>' +
+      (cur.size ? '<span class="sz">' + esc(cur.size) + '</span>' : '') + '</div>';
+  }).join('');
+}
+
+function depModalPaintJob(){
+  const layer = $('depUpdLayer');
+  if (!layer || !layer.classList.contains('on')) return;
+  const job = DEP.job;
+  const bar = $('depUpdBar'), msg = $('depUpdMsg'), go = $('depUpdGo');
+  if (!bar || !msg || !go) return;
+  if (job && job.state === 'running'){
+    bar.classList.add('on');
+    bar.firstElementChild.style.width = Math.max(2, Math.min(100, job.pct || 0)) + '%';
+    msg.textContent = (job.msg || '部署中…') + ' · ' + Math.round(job.pct || 0) + '%';
+    go.disabled = true;
+  } else if (job && job.state === 'error'){
+    bar.classList.remove('on');
+    msg.textContent = '❌ ' + (job.error || job.msg || '部署失败');
+    go.disabled = false;
+  } else {
+    if (!DEP.busy){ bar.classList.remove('on'); }
+    go.disabled = !!DEP.busy;
+  }
+}
+
+function depCheckUpdate(){
+  if (!DEP.data) return;
+  const curDeps = Object.keys(DEP.data.deps || {});
+  const curFeat = {};
+  for (const fid of Object.keys(DEP.data.features || {})) curFeat[fid] = ((DEP.data.features[fid] || {}).deps || []).map(x => x.id);
+  const known = depReadKnown();
+  const installableMissing = [];
+  const hardwareMissing = [];
+  const seen = {};
+  for (const fid of Object.keys(DEP.data.features || {})){
+    for (const d of ((DEP.data.features[fid] || {}).deps || [])){
+      if (d.ready || seen[d.id]) continue;
+      seen[d.id] = 1;
+      const meta = (DEP.data.deps || {})[d.id] || {};
+      if (d.installable || meta.installable) installableMissing.push(d.id);
+      else if (meta.hardware || d.hardware) hardwareMissing.push(d.id);
+    }
+  }
+  if (!known){
+    depWriteKnown();
+    if (installableMissing.length || hardwareMissing.length){
+      depModalShow('first', '首次使用 · 还需部署依赖',
+        '部署完下面这些依赖后对应板块自动解锁；装一次就好，不影响其它板块',
+        installableMissing.concat(hardwareMissing), installableMissing.length > 0);
+    }
+    return;
+  }
+  const knownDeps = known.deps || [];
+  const newDepIds = curDeps.filter(x => knownDeps.indexOf(x) < 0);
+  const newPair = [];
+  for (const fid of Object.keys(curFeat)){
+    const old = ((known.feat || {})[fid]) || [];
+    for (const d of curFeat[fid]){ if (old.indexOf(d) < 0 && newPair.indexOf(d) < 0) newPair.push(d); }
+  }
+  const versionChanged = (DEP.data.version || '') !== (known.version || '');
+  if (!versionChanged && !newDepIds.length && !newPair.length) return;
+  depWriteKnown();
+  const added = [];
+  for (const x of newDepIds.concat(newPair)) if (added.indexOf(x) < 0) added.push(x);
+  const missingAdded = added.filter(id => {
+    const meta = (DEP.data.deps || {})[id] || {};
+    return meta.ready === false;
+  });
+  const canAuto = missingAdded.some(id => ((DEP.data.deps || {})[id] || {}).installable) || installableMissing.length > 0;
+  if (missingAdded.length){
+    depModalShow('update', '版本更新 · 新增依赖需要部署',
+      '检测到新版本（' + (DEP.data.version || '') + '）有新增依赖，一键部署后即可使用新功能',
+      missingAdded, canAuto);
+  }
+}
+
 async function depLoad(force){
+  DEP.lastLoad = Date.now();
   try {
     const r = await fetch('/api/deps/status' + (force ? '?force=1' : ''));
     const d = await r.json();
     if (d && d.ok){
       DEP.data = d;
-      if (d.job && d.job.state === 'running'){ DEP.job = d.job; if (!DEP.busy) depPoll(); }
+      if (d.job && d.job.state === 'running'){ DEP.job = d.job; DEP.busy = true; if (!DEP.timer) depPoll(); }
+      try { depCheckUpdate(); } catch(_){}
     }
   } catch(_){}
   depPaint();
@@ -10723,8 +10929,35 @@ async function depInstall(fid){
   }
 }
 
+async function depInstallAll(){
+  if (DEP.busy) return;
+  DEP.busy = true;
+  depPaint();
+  try {
+    const r = await fetch('/api/deps/install', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }) });
+    const d = await r.json();
+    if (!d.ok){
+      DEP.busy = false;
+      toast(d.error || '部署启动失败');
+      if (d.job && d.job.state === 'running'){ DEP.job = d.job; depPoll(); }
+      depPaint();
+      return;
+    }
+    if (d.already){ DEP.busy = false; await depLoad(true); depModalHide(); return; }
+    DEP.job = d.job || { feature: '', state: 'running', pct: 0, msg: '准备中…' };
+    if (d.notes && d.notes.length) toast(d.notes[0]);
+    depPaint();
+    depPoll();
+  } catch(e){
+    DEP.busy = false;
+    toast('部署启动失败：' + e.message);
+    depPaint();
+  }
+}
+
 function depPoll(){
   clearTimeout(DEP.timer);
+  DEP.timer = null;
   DEP.timer = setTimeout(async () => {
     try {
       const r = await fetch('/api/deps/job');
@@ -10732,20 +10965,52 @@ function depPoll(){
       DEP.job = d.job || null;
       if (DEP.job && DEP.job.state === 'running'){ DEP.busy = true; depPaint(); depPoll(); return; }
       DEP.busy = false;
-      if (DEP.job && DEP.job.state === 'done') toast('✅ 依赖部署完成，板块已解锁');
-      else if (DEP.job && DEP.job.state === 'error') toast('部署失败：' + (DEP.job.error || DEP.job.msg || ''));
-      const failed = (DEP.job && DEP.job.state === 'error') ? DEP.job : null;
-      await depLoad(true);
-      DEP.job = failed;
+      const st = DEP.job && DEP.job.state;
+      if (st === 'done'){
+        toast('✅ 依赖部署完成，板块已解锁');
+        $('depUpdMsg').textContent = '✅ 部署完成，正在刷新状态…';
+        await depLoad(true);
+        DEP.job = null;
+        depWriteKnown();
+        if (DEP.modalMode) setTimeout(function(){ depModalHide(); }, 900);
+      } else if (st === 'error'){
+        toast('部署失败：' + (DEP.job.error || DEP.job.msg || ''));
+        await depLoad(true);
+      } else {
+        await depLoad(true);
+        DEP.job = null;
+        if (DEP.modalMode) setTimeout(function(){ depModalHide(); }, 600);
+      }
       depPaint();
     } catch(_){
+      DEP.timer = null;
       DEP.busy = false;
       depPaint();
     }
-  }, 700);
+  }, 600);
 }
 
-setTimeout(function(){ try { depLoad(); } catch(_){} }, 800);
+(function(){
+  const later = $('depUpdLater');
+  if (later) later.onclick = (ev) => {
+    ev.stopPropagation();
+    if (DEP.busy){ toast('正在部署中，完成后弹窗会自动关闭'); return; }
+    depModalHide();
+  };
+  const go = $('depUpdGo');
+  if (go) go.onclick = (ev) => { ev.stopPropagation(); depInstallAll(); };
+  ['mousedown', 'click', 'wheel'].forEach(t => {
+    const layer = $('depUpdLayer');
+    if (layer) layer.addEventListener(t, ev => ev.stopPropagation());
+  });
+})();
+
+setTimeout(function(){ try { depLoad(true); } catch(_){} }, 800);
+setInterval(function(){ if (!document.hidden){ try { depLoad(true); } catch(_){} } }, 300000);
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden && Date.now() - DEP.lastLoad > 60000){ try { depLoad(true); } catch(_){} }
+});
+
 
 </script>
 </body>

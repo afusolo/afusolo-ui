@@ -1,10 +1,10 @@
 {
- "version": "20261229.06",
- "built_at": 1798524179,
+ "version": "20261229.07",
+ "built_at": 1798529321,
  "files": {
   "index.html": {
-   "sha256": "2aadb61306fe831dcf5a407ec55ecb46cec1af1cf9e68e263c8374fb009b566d",
-   "size": 646784
+   "sha256": "d00340b9b716ee2ee6f2d10dbe59998a88f5546283dede91cc1d6f89f266097b",
+   "size": 658360
   },
   "pico.min.css": {
    "sha256": "fbc9a63fc9fc9f72d12fd7fc9806e11fa9f77ae4f9cad146b27003a1119ba3db",
