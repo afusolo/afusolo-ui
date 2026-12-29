@@ -1491,6 +1491,23 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 .monLoginCard input{width:100%;margin:0 0 2px}
 .monShow{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:2px 0 0;cursor:pointer;user-select:none}
 .monShow input{width:auto;margin:0}
+  .pvLbl{font-size:12px;color:var(--muted);margin-bottom:5px}
+  .pvIn{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font-size:13.5px;outline:none;font-family:inherit}
+  .pvIn:focus{border-color:var(--accent)}
+  .pvHint{font-size:12px;color:var(--muted);line-height:1.65;margin-top:5px}
+  .pvHint a{color:var(--accent-text)}
+  .pvRow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;margin-bottom:8px;flex-wrap:wrap}
+  .pvRow .pvInfo{flex:1;min-width:200px}
+  .pvRow .pvName{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pvTag{font-size:10.5px;padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-weight:500}
+  .pvTag.def{background:var(--ok-soft);color:var(--ok)}
+  .pvRow .pvMeta{font-size:11.5px;color:var(--muted);margin-top:3px;word-break:break-all;line-height:1.55}
+  .pvRow .pvOps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pvRow .pvOps .btn{padding:6px 9px;font-size:12.5px}
+  .pvRow .pvSel{width:auto;max-width:190px;padding:6px 8px;font-size:12.5px}
+  .pvErr{min-height:20px;font-size:12.5px;color:var(--danger);word-break:break-all;line-height:1.55}
+  .pvErr.ok{color:var(--ok)}
+  #pvKind button{white-space:nowrap}
 .monErr{font-size:12px;color:var(--danger);min-height:15px;margin:6px 0 10px;word-break:break-word}
 .monLoading{padding:30px 0;text-align:center;color:var(--muted);font-size:13px}
 
@@ -1749,9 +1766,46 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
   .depLockMsg{min-height:18px;font-size:12px;color:var(--muted);line-height:1.5;word-break:break-all}
   .depLockActs{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
   .depLockActs .btn{margin:0}
+
+  /* ============ 授权激活层（未激活/失效时全屏盖住） ============ */
+  .licLayer{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px}
+  .licCard{width:min(450px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.30)}
+  .licBrand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .licBrand img{width:34px;height:34px;border-radius:10px}
+  .licBrand b{font-size:19px;letter-spacing:.3px}
+  .licBrand span{font-size:12px;color:var(--muted);margin-left:auto}
+  .licH{font-size:17px;font-weight:600;margin:0 0 6px}
+  .licSub{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:14px}
+  .licCard label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+  .licIn{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:14px;letter-spacing:.5px;outline:none;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+  .licIn:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+  .licErr{min-height:20px;font-size:12.5px;color:var(--danger);margin:8px 0 8px;line-height:1.5;word-break:break-all}
+  .licBtn{width:100%;padding:11px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:14.5px;font-weight:600;margin-top:8px}
+  .licBtn:disabled{opacity:.6;cursor:default}
+  .licBtn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+  .licMeta{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted);line-height:1.75;word-break:break-all}
+  .licState{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;margin-bottom:10px;background:var(--accent-soft);color:var(--accent-text)}
+  .licState.bad{background:rgba(224,131,125,.14);color:var(--danger)}
+  .licShowPw{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:7px;cursor:pointer;width:max-content}
 </style>
 </head>
 <body>
+<div class="licLayer" id="licLayer" style="display:none">
+  <div class="licCard">
+    <div class="licBrand"><img src="/icon.png" alt=""><b>AfuSolo</b><span id="licVer"></span></div>
+    <span class="licState" id="licState">需要激活</span>
+    <div class="licH" id="licH">输入授权卡密</div>
+    <div class="licSub" id="licSub">AfuSolo 需要授权卡密才能使用。</div>
+    <div id="licForm">
+      <label for="licKey" id="licKeyLbl">授权卡密</label>
+      <input class="licIn" id="licKey" type="text" autocomplete="off" spellcheck="false" placeholder="AFU-XXXX-XXXX-XXXX-XXXX">
+      <button class="licBtn" id="licBtn" type="button">激活</button>
+    </div>
+    <button class="licBtn ghost" id="licRefreshBtn" type="button" style="display:none">联网重新验证</button>
+    <div class="licErr" id="licErr"></div>
+    <div class="licMeta" id="licMeta"></div>
+  </div>
+</div>
 <div class="appbar" id="appBar">
   <div class="abDrag pywebview-drag-region" id="abDrag" title="拖动移动窗口，双击切换最大化"></div>
   <div class="abBtns">
@@ -2468,6 +2522,7 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
         <div class="setSeg" id="setSeg">
           <button type="button" class="on" data-stab="general">⚙ 设置</button>
           <button type="button" data-stab="skills">⚡ 技能管理</button>
+          <button type="button" data-stab="providers">🔑 模型线路</button>
         </div>
         <div id="setGeneral">
         <h3>设置</h3>
@@ -2527,6 +2582,15 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
             <div class="ds" id="cwdText" title="">—</div>
           </div>
         </div>
+
+        <div class="settingrow">
+          <div class="em" style="width:34px;height:34px;border-radius:9px;background:var(--accent-soft);
+               color:var(--accent-text);display:flex;align-items:center;justify-content:center;flex:none">🔑</div>
+          <div class="bd">
+            <div class="nm">授权</div>
+            <div class="ds" id="licInfoText">读取中…</div>
+          </div>
+        </div>
         </div><!-- /setGeneral -->
 
         <div id="setSkills" style="display:none">
@@ -2549,6 +2613,55 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
           <div id="skillCards"></div>
           <div class="sub" id="skillHint" style="margin-top:14px"></div>
         </div><!-- /setSkills -->
+
+        <div id="setProviders" style="display:none">
+          <h3>🔑 模型线路（BYOK）</h3>
+          <div class="sub">用你自己的 API Key，费用由你的账号承担；Key 只存在本机 <code>~/.afusolo/config.yaml</code>。三条路线任选：<b>免费 Key 预设</b>、<b>OpenCode Go 付费订阅</b>、<b>第三方 OpenAI 兼容 API</b>。</div>
+          <div id="pvList"></div>
+
+          <div class="card" style="flex-direction:column;align-items:stretch;gap:10px;margin-top:14px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <b style="font-size:14px">添加线路</b>
+              <div class="seg" id="pvKind" style="margin-left:6px">
+                <button type="button" data-kind="preset" class="on">免费 Key 预设</button>
+                <button type="button" data-kind="ocgo">OpenCode Go 付费</button>
+                <button type="button" data-kind="custom">第三方 API</button>
+              </div>
+            </div>
+            <div id="pvPresetRow">
+              <div class="pvLbl">服务商</div>
+              <select id="pvPreset"></select>
+              <div class="pvHint" id="pvPresetDesc"></div>
+            </div>
+            <div id="pvOcgoRow" style="display:none">
+              <div class="pvHint">OpenCode Go 是付费订阅（月额度制），在 <a href="https://opencode.ai/" target="_blank" rel="noopener">opencode.ai</a> 订阅后拿 <code>oc_sk_</code> 开头的 Key；AfuSolo 直连上游，自动带 <code>x-opencode-session</code> 会话头。</div>
+            </div>
+            <div id="pvCustomRow" style="display:none;flex-direction:column;gap:8px">
+              <div>
+                <div class="pvLbl">线路名称（英文/数字）</div>
+                <input id="pvName" class="pvIn" type="text" autocomplete="off" placeholder="例如 myapi">
+              </div>
+              <div>
+                <div class="pvLbl">API 地址（OpenAI 兼容 base_url）</div>
+                <input id="pvBase" class="pvIn" type="text" autocomplete="off" placeholder="https://api.example.com/v1">
+              </div>
+            </div>
+            <div>
+              <div class="pvLbl">API Key</div>
+              <input id="pvKey" class="pvIn" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴你的 API Key">
+              <label class="monShow" style="margin-top:6px"><input id="pvShowKey" type="checkbox"> 显示 Key</label>
+            </div>
+            <div>
+              <div class="pvLbl">模型（可选，留空自动探测）</div>
+              <input id="pvModel" class="pvIn" type="text" autocomplete="off" spellcheck="false" placeholder="留空自动探测；也可填 glm-4-flash / deepseek-v4.1-flash 等">
+            </div>
+            <div class="pvErr" id="pvErr"></div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <button class="btn primary" id="pvSave" type="button" style="min-width:130px">保存并测试</button>
+              <label class="monShow" style="margin:0"><input id="pvDefault" type="checkbox" checked> 保存后设为默认线路</label>
+            </div>
+          </div>
+        </div><!-- /setProviders -->
       </div></div>
     </div>
       <div class="dock" id="dock">
@@ -2619,6 +2732,116 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 <script>
 const $ = (id) => document.getElementById(id);
 const main = $('main'), feed = $('feed');
+
+/* ================= 授权激活层（卡密激活 / 离线宽限 / 吊销锁定） ================= */
+const LIC = { data:null, busy:false };
+const _LIC_ORIG_FETCH = window.fetch.bind(window);
+window.fetch = async function(input, init){
+  const r = await _LIC_ORIG_FETCH(input, init);
+  try{
+    if (r && r.status === 402){
+      const d = await r.clone().json().catch(() => null);
+      if (d && d.code === 'NEED_ACTIVATE'){
+        const lay = $('licLayer');
+        if (lay && lay.style.display === 'none') licShow(d.license || {}, '');
+      }
+    }
+  }catch(_){}
+  return r;
+};
+function licFmtLeft(sec){
+  sec = Math.max(0, Math.round(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+  return h > 0 ? (h + ' 小时 ' + m + ' 分钟') : (m + ' 分钟');
+}
+function licShow(info, errMsg){
+  LIC.data = Object.assign({}, LIC.data || {}, info || {});
+  const d = LIC.data, el = $('licLayer');
+  if (!el) return;
+  el.style.display = 'flex';
+  const st = d.state || 'unactivated';
+  const map = {
+    unactivated: ['需要激活', '输入授权卡密', 'AfuSolo 需要授权卡密才能使用。卡密请向主理人获取；国内网络请先开启代理（系统代理 / TUN）再激活。', true, false, false],
+    grace: ['离线宽限中', '离线宽限中', '已离线超过租约周期，宽限期内仍可使用（还剩 ' + licFmtLeft(d.grace_remaining) + '）。联网后会自动续期。', false, true, true],
+    expired: ['需要联网验证', '需要联网验证授权', '离线时间超过宽限，请连上网络后点下方按钮重新验证。', false, true, true],
+    license_expired: ['授权已到期', '授权已到期', '这张卡密已到期，请输入新的卡密。', true, false, true],
+    locked: ['授权已失效', '授权已失效', (d.reason || '卡密已失效') + '。请输入新的卡密。', true, false, false]
+  };
+  const m = map[st] || map.unactivated;
+  $('licState').textContent = m[0];
+  $('licState').className = 'licState' + ((st === 'locked' || st === 'license_expired') ? ' bad' : '');
+  $('licH').textContent = m[1];
+  $('licSub').textContent = m[2];
+  $('licForm').style.display = m[3] ? '' : 'none';
+  $('licRefreshBtn').style.display = m[4] ? '' : 'none';
+  $('licKeyLbl').textContent = m[5] ? '或输入新的卡密' : '授权卡密';
+  if (!m[3] && !m[4]) $('licForm').style.display = '';
+  $('licVer').textContent = d.app_version ? ('v' + d.app_version) : '';
+  if (errMsg) $('licErr').textContent = errMsg;
+  else if (st === 'grace' || st === 'expired' || st === 'locked' || st === 'license_expired') $('licErr').textContent = '';
+  const meta = [];
+  if (d.device_name) meta.push('设备：' + d.device_name + (d.device_id ? ' · ' + String(d.device_id).slice(0, 16) + '…' : ''));
+  if (d.card) meta.push('当前卡密：' + d.card);
+  if (d.server_url) meta.push('授权服务端：' + d.server_url);
+  if (d.last_error) meta.push('最近错误：' + d.last_error);
+  $('licMeta').innerHTML = meta.map(x => esc(x)).join('<br>');
+}
+function licHide(){ const el = $('licLayer'); if (el) el.style.display = 'none'; }
+async function licDoActivate(){
+  if (LIC.busy) return;
+  const key = ($('licKey').value || '').trim();
+  if (!key){ $('licErr').textContent = '请输入授权卡密'; return; }
+  LIC.busy = true; const btn = $('licBtn'); btn.disabled = true; btn.textContent = '激活中…';
+  $('licErr').textContent = '';
+  try{
+    const r = await fetch('/api/license/activate', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({card_key: key})});
+    const d = await r.json().catch(() => ({}));
+    if (d && d.ok){ toast('激活成功，已绑定本机'); setTimeout(() => location.reload(), 300); return; }
+    $('licErr').textContent = (d && d.error) || '激活失败，请检查卡密与网络';
+  }catch(e){
+    $('licErr').textContent = '激活失败：' + e.message + '（请确认已开启代理并连上网络）';
+  }
+  LIC.busy = false; btn.disabled = false; btn.textContent = '激活';
+}
+async function licDoRefresh(){
+  if (LIC.busy) return;
+  LIC.busy = true; const btn = $('licRefreshBtn'); btn.disabled = true; btn.textContent = '验证中…';
+  $('licErr').textContent = '';
+  try{
+    const r = await fetch('/api/license/refresh', {method:'POST'});
+    const d = await r.json().catch(() => ({}));
+    if (d && d.ok){ location.reload(); return; }
+    $('licErr').textContent = (d && d.error) || '验证失败，请检查网络后重试';
+  }catch(e){ $('licErr').textContent = '验证失败：' + e.message; }
+  LIC.busy = false; btn.disabled = false; btn.textContent = '联网重新验证';
+}
+async function licCheck(){
+  try{
+    const r = await fetch('/api/license/status');
+    const d = await r.json();
+    if (d && d.allowed){ licHide(); return true; }
+    licShow(d || {}, '');
+    return false;
+  }catch(_){ return true; }
+}
+async function licWatch(){
+  try{
+    const r = await fetch('/api/license/status');
+    const d = await r.json();
+    if (d && d.allowed === false) licShow(d, '');
+  }catch(_){}
+}
+async function licBoot(){
+  if (await licCheck()){ setInterval(licWatch, 20000); return true; }
+  return false;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const k = $('licKey'), b = $('licBtn'), rb = $('licRefreshBtn');
+  if (k) k.addEventListener('keydown', (e) => { if (e.key === 'Enter') licDoActivate(); });
+  if (b) b.addEventListener('click', licDoActivate);
+  if (rb) rb.addEventListener('click', licDoRefresh);
+});
+
 let S = {model:'', provider:'', local:true, mode:'ask', tokens:0, session:'', cwd:'', think:false, detail:false};
 let busy = false, current = null, curView = 'chat', liveLine = null;
 let queued = [];   // 当前会话的排队消息：{id, text, images, sid, el, hint}
@@ -2858,7 +3081,21 @@ function showView(v){
   if (v === 'board') boardOpen();
   if (v === 'settings') setSettingsTab(settingsTab);
   if (v === 'auto') loadAuto();
-  if (v === 'settings') loadModels();
+  if (v === 'settings') { loadModels(); loadLicInfo(); }
+}
+
+async function loadLicInfo(){
+  try{
+    const d = await (await fetch('/api/license/status')).json();
+    const el = $('licInfoText'); if (!el || !d) return;
+    const nm = {active:'已激活', grace:'离线宽限中', expired:'需联网验证', unactivated:'未激活',
+                locked:'已失效', license_expired:'已到期'}[d.state] || d.state || '—';
+    let s = nm;
+    if (d.card) s += ' · ' + d.card;
+    if (d.license_expires_at) s += ' · 到期 ' + new Date(d.license_expires_at * 1000).toLocaleDateString();
+    if (d.state === 'active' && d.lease_remaining) s += ' · 租约剩 ' + Math.max(0, Math.round(d.lease_remaining / 60)) + ' 分钟';
+    el.textContent = s;
+  }catch(_){}
 }
 
 /* 切会话 / 切空间之后调用：停在哪个视图就还留在哪个视图。
@@ -3161,21 +3398,178 @@ async function removeSession(s){
 
 /* ---------- 设置页 · ⚡ 技能管理（原「技能」页并入设置） ---------- */
 
-let settingsTab = 'general';   // general=设置 / skills=⚡技能管理
+let settingsTab = 'general';   // general=设置 / skills=⚡技能管理 / providers=🔑模型线路
 function setSettingsTab(t){
-  settingsTab = (t === 'skills') ? 'skills' : 'general';
-  const g = $('setGeneral'), s = $('setSkills');
+  settingsTab = (t === 'skills' || t === 'providers') ? t : 'general';
+  const g = $('setGeneral'), s = $('setSkills'), p = $('setProviders');
   if (!g || !s) return;
   g.style.display = settingsTab === 'general' ? '' : 'none';
   s.style.display = settingsTab === 'skills' ? '' : 'none';
+  if (p) p.style.display = settingsTab === 'providers' ? '' : 'none';
   const seg = $('setSeg');
   if (seg) [...seg.children].forEach(b => b.classList.toggle('on', b.dataset.stab === settingsTab));
   if (settingsTab === 'skills') loadSkills();
+  if (settingsTab === 'providers') pvLoad();
 }
 if ($('setSeg')) $('setSeg').addEventListener('click', e => {
   const b = e.target.closest('button[data-stab]');
   if (b) setSettingsTab(b.dataset.stab);
 });
+
+/* ===== 设置 · 模型线路（BYOK） ===== */
+const PV = { snap: null, kind: 'preset', busy: false };
+function pvErr(msg, bad){
+  const el = $('pvErr'); if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'pvErr' + (msg && !bad ? ' ok' : '');
+}
+function pvKindTag(p){
+  if (p.name === 'ollama') return '本地';
+  if (p.kind === 'ocgo') return 'OpenCode Go';
+  if (p.kind === 'preset') return '预设';
+  return '第三方';
+}
+function pvPaint(){
+  const box = $('pvList'); if (!box) return;
+  const s = PV.snap || {}; const list = s.providers || [];
+  if (!list.length){ box.innerHTML = '<div class="pvHint">还没有配置任何线路。</div>'; return; }
+  box.innerHTML = list.map(p => {
+    const defTag = p.is_default ? '<span class="pvTag def">当前默认</span>' : '';
+    const freeTag = (p.preset && (s.presets || []).some(x => x.id === p.preset && x.free)) ? '<span class="pvTag">有免费额度</span>' : '';
+    const ms = p.models || [];
+    const opts = ms.length
+      ? ms.map(m => '<option value="' + esc(m) + '"' + (m === p.model ? ' selected' : '') + '>' + esc(m) + '</option>').join('')
+      : '<option value="">（暂无模型列表，先测试）</option>';
+    const builtin = !!p.builtin;
+    return '<div class="pvRow" data-p="' + esc(p.name) + '">' +
+      '<div class="pvInfo"><div class="pvName">' + esc(p.label) + ' <span class="pvTag">' + pvKindTag(p) + '</span>' + defTag + freeTag + '</div>' +
+      '<div class="pvMeta">' + esc(p.name) + ' · ' + esc(p.base_url || '—') +
+      (p.has_key ? ' · Key ' + esc(p.api_key_masked) : (builtin ? '' : ' · 未填 Key')) + '</div></div>' +
+      '<div class="pvOps">' +
+      (builtin ? '' : '<select class="pvIn pvSel">' + opts + '</select>') +
+      (builtin ? '' : '<button class="btn" data-act="default" type="button">设为默认</button>') +
+      '<button class="btn" data-act="test" type="button">测试</button>' +
+      (builtin ? '' : '<button class="btn" data-act="del" type="button" style="color:var(--danger)">删除</button>') +
+      '</div></div>';
+  }).join('');
+  box.querySelectorAll('.pvRow').forEach(row => {
+    const name = row.dataset.p;
+    row.querySelectorAll('button[data-act]').forEach(btn => {
+      btn.onclick = () => pvAction(name, btn.dataset.act, row, btn);
+    });
+  });
+}
+async function pvAction(name, act, row, btn){
+  if (act === 'del'){
+    if (!confirm('删除线路「' + name + '」？删除后它配置的 Key 也会从本机配置里去掉。')) return;
+    try{
+      const r = await fetch('/api/providers/remove', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name})});
+      const d = await r.json();
+      if (!d.ok){ toast(d.error || '删除失败'); return; }
+      toast('已删除线路 ' + name);
+      await pvLoad(); await loadState(); await loadModels(true);
+    }catch(e){ toast('删除失败：' + e.message); }
+    return;
+  }
+  if (act === 'test'){
+    const sel = row.querySelector('.pvSel');
+    const model = sel ? sel.value : '';
+    btn.disabled = true; btn.textContent = '测试中…';
+    try{
+      const r = await fetch('/api/providers/test', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, model})});
+      const d = await r.json();
+      if (d.ok) toast('连通正常：' + ((d.models || []).slice(0, 4).join('、') || 'OK'));
+      else toast('测试失败：' + (d.error || '未知错误'));
+      await pvLoad();
+    }catch(e){ toast('测试失败：' + e.message); }
+    btn.disabled = false; btn.textContent = '测试';
+    return;
+  }
+  if (act === 'default'){
+    const sel = row.querySelector('.pvSel');
+    const model = sel ? sel.value : '';
+    if (!model){ toast('请先测试出模型列表或填一个模型'); return; }
+    try{
+      const r = await fetch('/api/providers/default', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, model})});
+      const d = await r.json();
+      if (!d.ok){ toast(d.error || '设置失败'); return; }
+      toast('已设为默认：' + d.default_model);
+      await loadState(); await loadModels(true); await pvLoad();
+    }catch(e){ toast('设置失败：' + e.message); }
+  }
+}
+function pvFillPresets(){
+  const s = PV.snap || {}; const sel = $('pvPreset'); if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = (s.presets || []).map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + (p.free ? '（有免费额度）' : '') + '</option>').join('');
+  if (cur) sel.value = cur;
+  pvPresetDesc();
+}
+function pvPresetDesc(){
+  const s = PV.snap || {}; const p = (s.presets || []).find(x => x.id === ($('pvPreset') || {}).value);
+  const el = $('pvPresetDesc'); if (!el) return;
+  el.innerHTML = p ? esc(p.desc) + ' · 申请地址：<a href="' + esc(p.key_url) + '" target="_blank" rel="noopener">' + esc(p.key_url) + '</a> · Key 格式：' + esc(p.key_hint) : '';
+}
+function pvSetKind(kind){
+  PV.kind = kind;
+  const seg = $('pvKind'); if (seg) [...seg.children].forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
+  $('pvPresetRow').style.display = kind === 'preset' ? '' : 'none';
+  $('pvOcgoRow').style.display = kind === 'ocgo' ? '' : 'none';
+  $('pvCustomRow').style.display = kind === 'custom' ? 'flex' : 'none';
+  $('pvKey').placeholder = kind === 'ocgo' ? 'oc_sk_…（OpenCode Go 订阅 Key）' : '粘贴 API Key';
+  pvErr('');
+}
+async function pvLoad(){
+  try{
+    const snap = await fetch('/api/providers').then(r => r.json());
+    if (!snap || !snap.providers){ return; }
+    PV.snap = snap;
+    pvFillPresets();
+    pvPaint();
+  }catch(e){
+    const box = $('pvList'); if (box) box.innerHTML = '<div class="pvHint">加载失败：' + esc(e.message) + '</div>';
+  }
+}
+async function pvSave(){
+  if (PV.busy) return;
+  const kind = PV.kind;
+  const key = ($('pvKey').value || '').trim();
+  const model = ($('pvModel').value || '').trim();
+  const body = { kind, api_key: key, model, test: true, set_default: $('pvDefault').checked };
+  if (kind === 'preset') body.preset = $('pvPreset').value;
+  if (kind === 'custom'){
+    body.name = ($('pvName').value || '').trim();
+    body.base_url = ($('pvBase').value || '').trim();
+    if (!body.name || !body.base_url){ pvErr('请填写线路名称和 API 地址', true); return; }
+  }
+  if (!key){ pvErr('请填写 API Key', true); return; }
+  PV.busy = true; const sb = $('pvSave'); sb.disabled = true; sb.textContent = '保存并测试中…'; pvErr('');
+  try{
+    const r = await fetch('/api/providers/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const d = await r.json();
+    if (!d.ok){ pvErr(d.error || '保存失败', true); }
+    else {
+      const t = d.test || {};
+      if (t.ok){
+        pvErr('✓ 已保存并连通：' + ((t.models || []).slice(0, 5).join('、') || 'OK') +
+          (t.mode === 'chat' && t.note ? '（' + t.note + '）' : '') +
+          (body.set_default ? ' · 已设为默认线路' : ''), false);
+        $('pvKey').value = ''; $('pvModel').value = '';
+      } else {
+        pvErr('已保存，但连通测试未通过：' + (t.error || '未知错误'), true);
+      }
+      await pvLoad(); await loadState(); await loadModels(true);
+    }
+  }catch(e){ pvErr('保存失败：' + e.message, true); }
+  PV.busy = false; sb.disabled = false; sb.textContent = '保存并测试';
+}
+if ($('pvKind')){
+  $('pvKind').addEventListener('click', e => { const b = e.target.closest('button[data-kind]'); if (b) pvSetKind(b.dataset.kind); });
+  $('pvPreset').addEventListener('change', pvPresetDesc);
+  $('pvShowKey').addEventListener('change', () => { $('pvKey').type = $('pvShowKey').checked ? 'text' : 'password'; });
+  $('pvSave').addEventListener('click', pvSave);
+}
+
 
 let skillExtraDirs = [], skillAllDirs = [];
 function renderPathRows(){
@@ -3518,9 +3912,9 @@ setInterval(() => { try { loadSched(); } catch(_){} }, 2000);
 
 /* ---------- 设置页 ---------- */
 
-async function loadModels(){
+async function loadModels(force){
   const sel = $('modelSelect'), bar = $('barModel');
-  if (!sel || !bar || sel.options.length) return;
+  if (!sel || !bar || (sel.options.length && !force)) return;
   const r = await fetch('/api/models'); const data = await r.json();
   sel.innerHTML = ''; bar.innerHTML = '';
   Object.entries(data).forEach(([prov, info]) => {
@@ -4464,6 +4858,7 @@ const ping = () => fetch('/api/ping', {method:'POST'}).catch(()=>{});
 ping(); setInterval(ping, 20000);
 
 (async function init(){
+  if (!(await licBoot())) return;
   await loadState();
   await Promise.all([loadWorkspaces(), loadSkills(), loadModels()]);
   if (!main.innerHTML) main.innerHTML =
