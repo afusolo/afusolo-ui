@@ -1216,7 +1216,7 @@ body.mentionDrag .stcBox{border-color:var(--accent);animation:stcBoxPulse 1.05s 
 .rsPick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;margin-bottom:3px;background:#222}
 .issTools{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 
-/* ===== 一刀不剪（产品→卖点→裂变文案→帧舟成片） ===== */
+/* ===== 一刀不剪（产品→卖点→裂变文案→混剪成片） ===== */
 .sidebar.onecut #newBtn, .sidebar.onecut .label{display:none}
 .sidebar.onecut .wslist{display:none !important}
 .sidebar.onecut .stChat{display:flex}
@@ -1254,12 +1254,6 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 .ocBtn.mini{height:28px;padding:4px 10px;font-size:11.5px}
 .ocBtn.danger{color:var(--danger);border-color:var(--danger)}
 .ocBtn.danger:hover{background:var(--danger);color:#fff}
-.ocEngine{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:6px 11px;border-radius:999px;
-  border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer;flex:none;white-space:nowrap}
-.ocEngine:hover{border-color:var(--accent)}
-.ocEngine .dot{width:7px;height:7px;border-radius:50%;background:var(--warn)}
-.ocEngine.ready .dot{background:var(--ok);box-shadow:0 0 6px var(--ok)}
-.ocEngine.ready{color:var(--ok)}
 /* 流水线阶段条 */
 .ocPipe{display:flex;align-items:stretch;gap:0;padding:14px 20px;flex:none;border-bottom:1px solid var(--line);background:var(--bg)}
 .ocStage{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:10px 14px;border-radius:12px;
@@ -2148,7 +2142,7 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
       <div class="ocWrap">
         <div class="ocTop">
           <h3><span class="ocIco">✂️</span>一刀不剪</h3>
-          <span class="ocSub">一个产品 → 卖点 → 裂变 N 条文案 → 帧舟自动成片</span>
+          <span class="ocSub">一个产品 → 卖点 → 裂变 N 条文案 → 自动混剪成片</span>
           <span class="ocSp"></span>
           <select id="ocProject" class="ocSel" title="切换项目"></select>
           <button class="ocBtn mini" id="ocNewBtn" title="新建项目">＋ 新建</button>
@@ -2158,7 +2152,7 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
           <div class="ocArrow">›</div>
           <div class="ocStage" data-stage="1"><span class="n">2</span><div class="tx"><b>文案裂变</b><small id="ocS1Sub">指定 N 条，自动写差异化文案</small></div><span class="badge" id="ocS1Badge">0</span></div>
           <div class="ocArrow">›</div>
-          <div class="ocStage" data-stage="2"><span class="n">3</span><div class="tx"><b>素材与成片</b><small id="ocS2Sub">本地素材 + 帧舟包装出片</small></div><span class="badge" id="ocS2Badge">0</span></div>
+          <div class="ocStage" data-stage="2"><span class="n">3</span><div class="tx"><b>素材与成片</b><small id="ocS2Sub">本地素材 + 自动混剪出片</small></div><span class="badge" id="ocS2Badge">0</span></div>
         </div>
         <div class="ocBody">
           <!-- 阶段 1：产品与卖点 -->
@@ -2286,7 +2280,7 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
               </div>
             </div>
             <div class="ocCard">
-              <div class="ocField"><label>本地素材文件夹（可加多个，帧舟按文件夹成组导入）</label>
+              <div class="ocField"><label>本地素材文件夹（可加多个，混剪时自动按文件夹分组匹配画面）</label>
                 <div id="ocMatList" class="ocMatList"></div>
                 <div style="display:flex;gap:8px;margin-top:6px">
                   <input id="ocMaterials" style="flex:1;min-width:0" placeholder="直接粘路径回车添加，或点右边选文件夹">
@@ -2301,7 +2295,7 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
                   <button class="ocBtn mini" id="ocOpenOut" type="button">打开</button>
                 </div>
               </div>
-              <div class="ocSub" id="ocRenderHint">成片由帧舟 FrameSkiff 完成：把上面整理好的文案与素材文件夹交给帧舟，即可批量出片。</div>
+              <div class="ocSub" id="ocRenderHint">成片由本地混剪完成：点下面「开始成片混剪」，自动配音、按句配画面、加字幕花字，导出到成片目录。</div>
             </div>
             <div class="ocCard ocMixCard">
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -4376,7 +4370,7 @@ function icTagSettings(tg){
   const pt = (st.per_tag || {})[tg] || {};
   const selS = 'width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;padding:7px 9px;font:13px/1.4 inherit;outline:none';
   const lbS = 'display:block;font-size:12px;color:var(--muted);margin:9px 0 4px';
-  const engOpts = '<option value="">跟随整批（' + esc(st.engine || 'C') + '）</option>' +
+  const engOpts = '<option value="">跟随整批（' + esc(st.engine || 'A') + '）</option>' +
     [['A','A · Tela 全解耦'],['B','B · 纯 ComfyUI（未接入）'],['C','C · 混合 Tela+ComfyUI'],['D','D · 在线 API（未接入）']].map(([v, l]) =>
       '<option value="' + v + '"' + (pt.engine === v ? ' selected' : '') + '>' + l + '</option>').join('');
   const attOpts = '<option value="">跟随整批（' + (st.max_att || 3) + ' 次）</option>' +
@@ -5666,14 +5660,14 @@ async function loadStudio(force){
 const STC = {batch:'', msgs:[], busy:false, defaultModel:'', mode:'studio', lastUsage:null, lastSecs:0, lastUsageShown:false};
 const STC_EMPTY = {
   studio: '管这部剧和工作台的一切：编剧台（设定/剧本/分镜/镜头卡/打包）+ 抽卡/返工/成片/字幕/剪辑…<br><span>只聊当前这部剧 / 当前批次内的事</span>',
-  onecut: '一刀不剪导演：说个产品名，我联网搜卖点、按你要的条数裂变文案，再交给帧舟出片…<br><span>只聊「一刀不剪」这条流水线</span>'
+  onecut: '一刀不剪导演：说个产品名，我联网搜卖点、按你要的条数裂变文案，再自动混剪成片…<br><span>只聊「一刀不剪」这条流水线</span>'
 };
 function stcSetMode(mode){
   STC.mode = (mode === 'onecut') ? 'onecut' : 'studio';
   const t = $('stcTitle'); if (t) t.textContent = STC.mode === 'onecut' ? '一刀不剪·导演' : '工作台助手';
   const inp = $('stcInput');
   if (inp) inp.dataset.ph = STC.mode === 'onecut'
-    ? '今天做什么产品？搜卖点 / 裂变 N 条文案 / 交给帧舟出片'
+    ? '今天做什么产品？搜卖点 / 裂变 N 条文案 / 自动混剪成片'
     : '今天帮这部剧做点什么？改设定 / 写剧本 / 拆分镜 / 写提示词 / 抽卡重抽 / 成片字幕剪辑';
   stcPaint();
 }
@@ -6536,7 +6530,7 @@ async function stReroll(keyParam){
       body: JSON.stringify({batch: ST.batch, key})});
     const d = await r.json();
     if (d.error) return toast(d.error);
-    toast('已放回待抽池：' + key + '（路线 ' + (d.engine || 'C') + ' · 最多重抽 ' + (d.max_att || 3) + ' 次，' + (d.running ? '当前批跑结束后自动重抽）' : '马上重抽）'));
+    toast('已放回待抽池：' + key + '（路线 ' + (d.engine || 'A') + ' · 最多重抽 ' + (d.max_att || 3) + ' 次，' + (d.running ? '当前批跑结束后自动重抽）' : '马上重抽）'));
     // 乐观更新：立刻把状态置回待抽
     const s = ((ST.data && ST.data.shots) || []).find(x => x.key === key);
     if (s){
@@ -7915,7 +7909,7 @@ $('flOpenDir').onclick = async () => {
   const r = await fetch('/api/studio/open-dir', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({group: g})}).then(r => r.json());
   toast(r.ok ? ('已打开：' + r.dir) : ('打开失败：' + (r.error || '')));
 };
-/* ================= 一刀不剪（产品→卖点→裂变文案→帧舟成片） ================= */
+/* ================= 一刀不剪（产品→卖点→裂变文案→混剪成片） ================= */
 const OC = {data:null, stage:0};
 function ocToast(msg){
   let t = $('ocToast');
@@ -7927,10 +7921,6 @@ async function loadOnecut(){
   try{
     const d = await fetch('/api/onecut/overview').then(r=>r.json());
     OC.data = d;
-    // 帧舟状态
-    const eng = $('ocEngine'), et = $('ocEngineTxt');
-    if (eng) eng.classList.toggle('ready', !!(d.frameskiff && d.frameskiff.installed));
-    if (et) et.textContent = (d.frameskiff && d.frameskiff.installed) ? '帧舟已就绪 · 点击打开' : '帧舟未安装 · 点此了解';
     // 项目下拉
     const sel = $('ocProject');
     if (sel){
@@ -8008,7 +7998,7 @@ function ocRender(){
   }
   // 成片存放位置（和素材文件夹同一套：chip 显示 + 系统选择框）
   if ($('ocOutList')){
-    const root = ((((OC.data && OC.data.frameskiff && OC.data.frameskiff.root) || 'D:/AI/一刀不剪') + '')).replace(/\\/g,'/').replace(/\/+$/,'');
+    const root = ((((OC.data && OC.data.root) || 'Y:/阿福工作台/一刀不剪') + '')).replace(/\\/g,'/').replace(/\/+$/,'');
     const defOut = root + '/' + (p.name || '') + '/output';
     const curOut = st.output_dir || '';
     $('ocOutList').innerHTML = curOut
@@ -8676,7 +8666,7 @@ async function ocSaveField(key, val){
   };
   if ($('ocOpenOut')) $('ocOpenOut').onclick = async () => {
     const pj = (OC.data && OC.data.project) || {};
-    const root = ((((OC.data && OC.data.frameskiff && OC.data.frameskiff.root) || 'D:/AI/一刀不剪') + '')).replace(/\\/g,'/').replace(/\/+$/,'');
+    const root = ((((OC.data && OC.data.root) || 'Y:/阿福工作台/一刀不剪') + '')).replace(/\\/g,'/').replace(/\/+$/,'');
     const p = ((pj.settings && pj.settings.output_dir) || (root + '/' + (pj.name || '') + '/output'));
     const r = await fetch('/api/onecut/open-folder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:p})}).then(x=>x.json());
     ocToast(r.ok ? '已打开文件夹' : ('打不开：'+(r.error||'')));
