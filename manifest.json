@@ -1,6 +1,7 @@
 {
  "version": "20261229.08",
- "built_at": 1798533345,
+ "built_at": 1798533392,
+ "notes": "优化依赖一键部署，新增版本更新提醒。",
  "files": {
   "index.html": {
    "sha256": "46c6a87c9018f6b95fe68b666a1c725fcef8a63c3c75dbed8074c3ec56bbb8da",
