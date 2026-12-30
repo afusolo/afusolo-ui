@@ -1,7 +1,7 @@
 {
- "version": "1.3.2",
- "built_at": 1798590465,
- "notes": "优化界面渲染与拖动流畅度，降低 CPU 占用。",
+ "version": "1.3.3",
+ "built_at": 1798591867,
+ "notes": "增强异常内存诊断能力，便于定位客户端内存问题。",
  "files": {
   "index.html": {
    "sha256": "06ddad922a324f75527b56eebf7b04e5d2b3cc645eaae164390cf03c6c1570f3",
