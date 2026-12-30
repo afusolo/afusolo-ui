@@ -1,11 +1,11 @@
 {
- "version": "1.5.0",
- "built_at": 1798620483,
- "notes": "优化运行稳定性，修复若干问题。",
+ "version": "1.5.2",
+ "built_at": 1798640167,
+ "notes": "修复 AI 操作偶发卡在「上一个操作还在跑」；工作台对话稳定性改进。",
  "files": {
   "index.html": {
-   "sha256": "7addb181afad63f59a7ff09cb13ec3945290c60f43bc7ef144b7ac39eb9faad9",
-   "size": 698839
+   "sha256": "974641b8e6933ee91296b660698f6478a462bb0815a86c2198089e3f4f7686d3",
+   "size": 699284
   },
   "pico.min.css": {
    "sha256": "fbc9a63fc9fc9f72d12fd7fc9806e11fa9f77ae4f9cad146b27003a1119ba3db",

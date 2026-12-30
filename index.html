@@ -10023,7 +10023,10 @@ async function ocSaveField(key, val){
 
   async function api(path, body){
     try{
-      const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+      const opt = body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)};
+      // 兜底超时：fetch 没有默认超时，模型/后台一旦不回包会把按钮（P.busy）永久锁死；10 分钟强制收手
+      try{ if (window.AbortSignal && AbortSignal.timeout) opt.signal = AbortSignal.timeout(600000); }catch(_){}
+      const r = await fetch(path, opt);
       return await r.json();
     }catch(e){ return {ok:false, error: (e && e.message) || String(e)}; }
   }
@@ -10658,17 +10661,19 @@ async function ocSaveField(key, val){
         const r = await api('/api/pre/create', {name, title, genre, episodes:eps, kind});
         if (!r.ok){ toastP(r.error || '新建失败'); return true; }
         P.busy = true;
-        await loadPacks(true);
-        const np = PJ.list.find(x => x.has_pre && x.name === name) || PJ.list.find(x => x.id === ('p:' + name));
-        if (np && np.id !== PJ.cur) await selectPack(np.id, {silent: true});
-        P.name = name; P.p = null; P.ep = 0; P.bdEp = 0; P.cardEp = 0; P.card = {ep:0, sh:0}; P.stage = 0;
-        P.uploadPid = ''; P.uploadCid = '';
-        try{ localStorage.setItem('preLast', name); }catch(e){}
-        await loadPre();
-        syncPreChat();
-        const linked = np && np.batch ? ('（已归入批次 ' + np.batch + '）') : '';
-        toastP('已新建项目包：' + name + linked + ' · ' + (KIND_LBL[kind] || kind));
-        return false;
+        try{
+          await loadPacks(true);
+          const np = PJ.list.find(x => x.has_pre && x.name === name) || PJ.list.find(x => x.id === ('p:' + name));
+          if (np && np.id !== PJ.cur) await selectPack(np.id, {silent: true});
+          P.name = name; P.p = null; P.ep = 0; P.bdEp = 0; P.cardEp = 0; P.card = {ep:0, sh:0}; P.stage = 0;
+          P.uploadPid = ''; P.uploadCid = '';
+          try{ localStorage.setItem('preLast', name); }catch(e){}
+          await loadPre();
+          syncPreChat();
+          const linked = np && np.batch ? ('（已归入批次 ' + np.batch + '）') : '';
+          toastP('已新建项目包：' + name + linked + ' · ' + (KIND_LBL[kind] || kind));
+          return false;
+        } finally { P.busy = false; }   // 之前漏了复位：新建完项目后所有 AI 按钮都报「上一个操作还在跑」
       }, '创建');
     const f = $('preNewName'); if (f && !pre) f.focus();
     const nk = $('preNewKind'), ne = $('preNewEps'), nl = $('preNewEpsLbl');
