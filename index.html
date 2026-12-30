@@ -5050,8 +5050,18 @@ $('barFile').onclick = async () => {
 })();
 
 async function restartClient(){
-  let st = {};
-  try { st = await (await fetch('/api/restart/status', {cache:'no-store'})).json(); } catch(_){}
+  // 先探测后端是否支持重启（旧版客户端 exe 没有 /api/restart → 404）
+  let st = null;
+  try {
+    const sr = await fetch('/api/restart/status', {cache:'no-store'});
+    if (sr.ok) st = await sr.json();
+  } catch(_){}
+  if (!st || st.ok === false){
+    await appConfirm('客户端程序较旧',
+      '当前运行的客户端程序较旧，不支持一键重启。\n\n请双击桌面上的「AfuSolo」图标（启动器），它会自动更新并重新打开客户端。',
+      '知道了');
+    return;
+  }
   const tasks = st.tasks || [];
   let ok = true;
   if (tasks.length){
@@ -5063,12 +5073,25 @@ async function restartClient(){
     ok = await appConfirm('重启客户端', '将退出并重新拉起客户端，同时自动检查并更新到最新版本，大约几秒钟。', '立即重启');
   }
   if (!ok) return;
+  let started = false;
   try {
     const r = await fetch('/api/restart', {method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({force: true})});
-    const d = await r.json();
-    if (d && !d.ok){ toast('重启失败：' + (d.error || '未知错误')); return; }
-  } catch(e){ /* 服务已退出属正常 */ }
+    if (r.ok){
+      const ct = r.headers.get('content-type') || '';
+      const d = ct.indexOf('json') >= 0 ? await r.json() : {ok:true};
+      if (d && d.ok === false){ toast('重启失败：' + (d.error || '未知错误')); return; }
+      started = true;
+    } else if (r.status === 404){
+      await appConfirm('客户端程序较旧',
+        '当前运行的客户端程序较旧，不支持一键重启。\n\n请双击桌面上的「AfuSolo」图标（启动器），它会自动更新并重新打开客户端。',
+        '知道了');
+      return;
+    } else {
+      toast('重启失败（HTTP ' + r.status + '）'); return;
+    }
+  } catch(e){ /* 服务可能已退出，若已发出请求则按成功处理 */ started = true; }
+  if (!started) return;
   document.body.innerHTML = '<p style="padding:60px 20px;text-align:center;color:#888">' +
     '正在重启客户端并更新… 几秒后会自动重新打开。</p>';
 }
