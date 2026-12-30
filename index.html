@@ -1700,6 +1700,8 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
   .preRefThumb{flex:none;width:48px;height:48px;border-radius:10px;border:1px dashed var(--line);background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--muted);font-size:10px;text-align:center;line-height:1.25}
   .preRefThumb img{width:100%;height:100%;object-fit:cover;display:block}
   .preRefThumb:hover{border-color:var(--accent);color:var(--accent-text)}
+  .preCGen,.preSGen{color:var(--accent-text);font-size:15px}
+  .preCGen:hover,.preSGen:hover{border-color:var(--accent);background:var(--accent-soft)}
   .preX{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;width:26px;height:26px;flex:none;line-height:1;font-size:12px;padding:0}
   .preX:hover{border-color:var(--danger);color:var(--danger)}
   .preSplit{display:grid;grid-template-columns:236px minmax(0,1fr);gap:16px;align-items:start}
@@ -2767,6 +2769,15 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 
         <div class="settingrow">
           <div class="em" style="width:34px;height:34px;border-radius:9px;background:var(--accent-soft);
+               color:var(--accent-text);display:flex;align-items:center;justify-content:center;flex:none">🧩</div>
+          <div class="bd">
+            <div class="nm">依赖部署（模型 / 引擎）</div>
+            <div class="ds" id="depMgrSummary" title="">设定图生图引擎、抽卡渲染引擎等本地组件；缺哪项点进去补装即可</div>
+          </div>
+          <button class="minibtn" id="depMgrOpen" title="查看依赖状态并一键部署">查看 / 部署…</button>
+        </div>
+        <div class="settingrow">
+          <div class="em" style="width:34px;height:34px;border-radius:9px;background:var(--accent-soft);
                color:var(--accent-text);display:flex;align-items:center;justify-content:center;flex:none">🔑</div>
           <div class="bd">
             <div class="nm">授权</div>
@@ -2798,6 +2809,7 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 
         <div id="setProviders" style="display:none">
           <h3>🔑 模型线路（BYOK）</h3>
+          <div class="sub" style="margin-top:4px">这里只管<b>对话大模型</b>的线路；<b>生图模型、抽卡渲染引擎</b>等本地依赖在 <a href="#" id="depMgrLink" style="color:var(--accent-text)">⚙ 设置 → 依赖部署</a> 里查看 / 一键部署。</div>
           <div class="sub">用你自己的 API Key，费用由你的账号承担；Key 只存在本机 <code>~/.afusolo/config.yaml</code>。三条路线任选：<b>免费 Key 预设</b>、<b>OpenCode Go 付费订阅</b>、<b>第三方 OpenAI 兼容 API</b>。</div>
           <div id="pvList"></div>
 
@@ -7154,8 +7166,8 @@ async function genwTick(){
     GENW.noticed.add(key);
     changed = true;
     if (j.status === 'done'){
-      STC.msgs.push({role:'assistant', text: '✅ 角色设定图已生成并挂上：' + j.cid + ' ' + (j.name || '') + (j.rel ? '（' + j.rel + '）' : '') + '。要让它进镜头提示词，记得把相关镜头的提示词重写一下。', ops: []});
-      try{ toast('设定图已挂到 ' + j.cid + ' ' + (j.name || '')); }catch(_){}
+      STC.msgs.push({role:'assistant', text: (j.kind === 'scene' ? '✅ 场景设定图已生成并挂上：' : '✅ 角色设定图已生成并挂上：') + j.cid + ' ' + (j.name || '') + (j.rel ? '（' + j.rel + '）' : '') + '。要让它进镜头提示词，记得把相关镜头的提示词重写一下。', ops: []});
+      try{ toast((j.kind === 'scene' ? '场景图已挂到 ' : '设定图已挂到 ') + j.cid + ' ' + (j.name || '')); }catch(_){}
     } else {
       STC.msgs.push({role:'assistant', text: '⚠ ' + j.cid + ' ' + (j.name || '') + ' 设定图生成失败：' + (j.error || '未知原因'), ops: []});
     }
@@ -10281,6 +10293,28 @@ async function ocSaveField(key, val){
     });
   }
 
+  /* ---------- 一键按描述生成设定图（人物 / 场景）：本机生图引擎后台排队 ---------- */
+  async function genSheetChar(i){
+    const c = (P.p.characters || [])[i]; if (!c || !P.name) return;
+    if (!String(c.desc || '').trim()){ toast('先写这个角色的外形描述，再点生成'); return; }
+    await saveNow({characters: P.p.characters});
+    const r = await api('/api/pre/gen-char-job', {name: P.name, cid: c.id || '', extra: ''});
+    if (r && r.ok){
+      toast((r.dup ? '已在生成中：' : '已提交：') + (c.name || c.id) + ' 的设定图（约 2–3 分钟，完成后自动挂上）');
+      try{ genwStart(P.name); }catch(_){}
+    } else toast('提交失败：' + ((r && r.error) || '未知错误'));
+  }
+  async function genSheetScene(i){
+    const s = (P.p.scenes || [])[i]; if (!s || !P.name) return;
+    if (!String(s.desc || '').trim()){ toast('先写这个场景的描述（场景样子与氛围），再点生成'); return; }
+    await saveNow({scenes: P.p.scenes});
+    const r = await api('/api/pre/gen-scene-job', {name: P.name, idx: i, extra: ''});
+    if (r && r.ok){
+      toast((r.dup ? '已在生成中：' : '已提交：') + (s.name || ('场景' + (i + 1))) + ' 的场景图（约 2–3 分钟，完成后自动挂上）');
+      try{ genwStart(P.name); }catch(_){}
+    } else toast('提交失败：' + ((r && r.error) || '未知错误'));
+  }
+
   function renderChars(){
     const box = $('preChars'); const cs = P.p.characters || [];
     if (!cs.length){
@@ -10293,6 +10327,7 @@ async function ocSaveField(key, val){
         <input class="ocInp preCName" style="flex:0 1 150px" placeholder="角色名" value="${escA(c.name || '')}">
         <input class="ocInp preCDesc" style="flex:1 1 260px" placeholder="外形 / 身份 / 性格（越具体越好：年龄、发型、服装、特征）" value="${escA(c.desc || '')}">
         <div class="preRefThumb" title="${c.ref ? '点击换设定图' : '点击上传设定图'}">${c.ref ? `<img src="/api/pre/file?name=${encodeURIComponent(P.name)}&rel=${encodeURIComponent(c.ref)}&t=${Date.now()}">` : '＋<br>设定图'}</div>
+        <button class="preX preCGen" title="按描述一键生成设定图（本机生图引擎，约 2–3 分钟）">✨ 生成</button>
         <button class="preX preCDel" title="删除角色">✕</button>
       </div>`).join('');
     box.querySelectorAll('.preCharRow').forEach(row => {
@@ -10300,6 +10335,7 @@ async function ocSaveField(key, val){
       row.querySelector('.preCName').addEventListener('input', e => { c.name = e.target.value; queueSave({characters:P.p.characters}); });
       row.querySelector('.preCDesc').addEventListener('input', e => { c.desc = e.target.value; queueSave({characters:P.p.characters}); });
       row.querySelector('.preRefThumb').addEventListener('click', () => { P.uploadCid = c.id; $('preRefFile').click(); });
+      row.querySelector('.preCGen').addEventListener('click', () => { genSheetChar(i); });
       row.querySelector('.preCDel').addEventListener('click', () => { P.p.characters.splice(i, 1); saveNow({characters:P.p.characters}); renderChars(); paintBadges(); });
     });
   }
@@ -10312,14 +10348,18 @@ async function ocSaveField(key, val){
     }
     box.innerHTML = ss.map((s, i) => `
       <div class="preSceneRow" data-i="${i}">
+        <div class="preRefThumb" title="${s.ref ? '场景设定图（点击重新生成）' : '还没有场景图'}" data-sgen="1">${s.ref ? `<img src="/api/pre/file?name=${encodeURIComponent(P.name)}&rel=${encodeURIComponent(s.ref)}&t=${Date.now()}">` : '＋<br>场景图'}</div>
         <input class="ocInp preSName" style="flex:0 1 180px" placeholder="场景名（4-8字）" value="${escA(s.name || '')}">
         <input class="ocInp preSDesc" style="flex:1 1 300px" placeholder="场景样子与氛围" value="${escA(s.desc || '')}">
+        <button class="preX preSGen" title="按描述一键生成场景设定图（本机生图引擎，约 2–3 分钟）">✨ 生成</button>
         <button class="preX preSDel" title="删除场景">✕</button>
       </div>`).join('');
     box.querySelectorAll('.preSceneRow').forEach(row => {
       const i = +row.dataset.i, s = P.p.scenes[i];
       row.querySelector('.preSName').addEventListener('input', e => { s.name = e.target.value; queueSave({scenes:P.p.scenes}); });
       row.querySelector('.preSDesc').addEventListener('input', e => { s.desc = e.target.value; queueSave({scenes:P.p.scenes}); });
+      row.querySelector('.preSGen').addEventListener('click', () => { genSheetScene(i); });
+      row.querySelector('.preRefThumb').addEventListener('click', () => { genSheetScene(i); });
       row.querySelector('.preSDel').addEventListener('click', () => { P.p.scenes.splice(i, 1); saveNow({scenes:P.p.scenes}); renderScenes(); paintBadges(); });
     });
   }
@@ -11317,7 +11357,10 @@ function depModalShow(mode, title, sub, deps, canDeploy){
   const go = $('depUpdGo');
   go.style.display = canDeploy ? '' : 'none';
   go.disabled = !!DEP.busy;
-  go.textContent = mode === 'update' ? '🚀 一键部署新增依赖' : '🚀 一键部署全部';
+  go.textContent = mode === 'update' ? '🚀 一键部署新增依赖'
+    : (mode === 'manage' ? '🚀 一键部署缺失项' : '🚀 一键部署全部');
+  const _later = $('depUpdLater');
+  if (_later) _later.textContent = (mode === 'manage') ? '关闭' : '稍后再说';
   if (!DEP.busy){
     $('depUpdBar').classList.remove('on');
     $('depUpdMsg').textContent = '';
@@ -11336,6 +11379,7 @@ function depModalHide(){
 function depModalPaintList(){
   const listEl = $('depUpdList');
   if (!listEl || !DEP.modalDeps.length) return;
+  if (DEP.modalMode === 'manage'){ depModalPaintManage(listEl); return; }
   const depsMeta = (DEP.data && DEP.data.deps) || {};
   listEl.innerHTML = DEP.modalDeps.map(id => {
     const cur = depsMeta[id] || {};
@@ -11345,6 +11389,59 @@ function depModalPaintList(){
       '<span class="st"></span><span class="nm">' + esc(cur.name || id) + '</span>' +
       (cur.size ? '<span class="sz">' + esc(cur.size) + '</span>' : '') + '</div>';
   }).join('');
+}
+
+function depModalPaintManage(listEl){
+  /* 全量管理视图（设置 → 依赖部署）：按板块列出每个依赖项 / 可单项部署的 parts */
+  const F = (DEP.data && DEP.data.features) || {};
+  const DM = (DEP.data && DEP.data.deps) || {};
+  const seen = {};
+  let html = '';
+  for (const fid of Object.keys(F)){
+    const f = F[fid] || {};
+    const blocks = [];
+    for (const d of (f.deps || [])){
+      if (d && d.id) seen[d.id] = 1;
+      const parts = (d.parts || []).filter(p => p.installable !== false);
+      if (!parts.length){
+        const ok = !!d.ready;
+        blocks.push('<div class="depLockItem ' + (ok ? 'ok' : 'miss') + '" title="' + esc(d.reason || (ok ? '本机已就绪' : '')) + '">' +
+          '<span class="st"></span><span class="nm">' + esc(d.name || d.id) + '</span>' +
+          (d.size ? '<span class="sz">' + esc(d.size) + '</span>' : '') + '</div>');
+        continue;
+      }
+      for (const p of parts){
+        const ok = !!p.ready;
+        blocks.push('<div class="depLockItem ' + (ok ? 'ok' : 'miss') + '" title="' + esc(ok ? '本机已就绪' : (p.detail || '未部署')) + '">' +
+          '<span class="st"></span><span class="nm">' + esc(p.label || p.id) + '</span>' +
+          (p.size ? '<span class="sz">' + esc(p.size) + '</span>' : '') +
+          (ok ? '' : '<button class="go" type="button" data-part="' + esc(p.id) + '">部署</button>') + '</div>');
+      }
+    }
+    if (blocks.length) html += '<div class="depLockGrp">' + esc(f.name || fid) + '</div>' + blocks.join('');
+  }
+  // 兜底：没挂在任何板块上的依赖
+  const rest = [];
+  for (const id of Object.keys(DM)){
+    if (seen[id]) continue;
+    const d = DM[id] || {};
+    rest.push('<div class="depLockItem ' + (d.ready ? 'ok' : 'miss') + '" title="' + esc(d.reason || '') + '">' +
+      '<span class="st"></span><span class="nm">' + esc(d.name || id) + '</span>' +
+      (d.size ? '<span class="sz">' + esc(d.size) + '</span>' : '') + '</div>');
+  }
+  if (rest.length) html += '<div class="depLockGrp">其它依赖</div>' + rest.join('');
+  listEl.innerHTML = html || '<div class="sub">没有需要部署的依赖</div>';
+  listEl.querySelectorAll('.go[data-part]').forEach(b => {
+    b.onclick = (ev) => { ev.stopPropagation(); depInstallParts([b.dataset.part]); };
+  });
+}
+
+async function depOpenManager(){
+  try { await depLoad(true); } catch(_){}
+  if (!DEP.data){ toast('依赖状态读取失败，稍后再试'); return; }
+  depModalShow('manage', '依赖部署 · 模型与引擎',
+    '各板块用到的模型 / 引擎都在这里：装一次就好，缺哪项点「部署」（设定图生图引擎约 13 GB）。',
+    Object.keys(DEP.data.deps || {}), true);
 }
 
 function depModalPaintJob(){
@@ -11547,14 +11644,14 @@ function depPoll(){
         await depLoad(true);
         DEP.job = null;
         depWriteKnown();
-        if (DEP.modalMode) setTimeout(function(){ depModalHide(); }, 900);
+        if (DEP.modalMode && DEP.modalMode !== 'manage') setTimeout(function(){ depModalHide(); }, 900);
       } else if (st === 'error'){
         toast('部署失败：' + (DEP.job.error || DEP.job.msg || ''));
         await depLoad(true);
       } else {
         await depLoad(true);
         DEP.job = null;
-        if (DEP.modalMode) setTimeout(function(){ depModalHide(); }, 600);
+        if (DEP.modalMode && DEP.modalMode !== 'manage') setTimeout(function(){ depModalHide(); }, 600);
       }
       depPaint();
     } catch(_){
@@ -11574,6 +11671,14 @@ function depPoll(){
   };
   const go = $('depUpdGo');
   if (go) go.onclick = (ev) => { ev.stopPropagation(); depInstallAll(); };
+  const mgr = $('depMgrOpen');
+  if (mgr) mgr.onclick = (ev) => { ev.stopPropagation(); depOpenManager(); };
+  const mlink = $('depMgrLink');
+  if (mlink) mlink.onclick = (ev) => {
+    ev.preventDefault();
+    try { setSettingsTab('general'); } catch(_){}
+    depOpenManager();
+  };
   ['mousedown', 'click', 'wheel'].forEach(t => {
     const layer = $('depUpdLayer');
     if (layer) layer.addEventListener(t, ev => ev.stopPropagation());
