@@ -2937,6 +2937,7 @@ function licShow(info, errMsg){
     unactivated: ['需要激活', '输入授权卡密', 'AfuSolo 需要授权卡密才能使用。卡密请向主理人获取；国内网络请先开启代理（系统代理 / TUN）再激活。', true, false, false],
     grace: ['离线宽限中', '离线宽限中', '已离线超过租约周期，宽限期内仍可使用（还剩 ' + licFmtLeft(d.grace_remaining) + '）。联网后会自动续期。', false, true, true],
     expired: ['需要联网验证', '需要联网验证授权', '离线时间超过宽限，请连上网络后点下方按钮重新验证。', false, true, true],
+    invalid: ['需要重新验证', '授权校验未通过', '本地授权未通过签名校验（可能被修改过）。请联网后点下方按钮重新验证，或重新输入卡密。', true, true, true],
     license_expired: ['授权已到期', '授权已到期', '这张卡密已到期，请输入新的卡密。', true, false, true],
     locked: ['授权已失效', '授权已失效', (d.reason || '卡密已失效') + '。请输入新的卡密。', true, false, false]
   };
