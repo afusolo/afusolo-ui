@@ -1,7 +1,7 @@
 {
- "version": "1.4.0",
- "built_at": 1798596586,
- "notes": "安装包与自动更新，监控器显示卡密备注。",
+ "version": "1.4.1",
+ "built_at": 1798598767,
+ "notes": "抽卡新增独立批跑 Python 环境一键部署，不再依赖 ComfyUI。",
  "files": {
   "index.html": {
    "sha256": "c7b5e9f7750c37eae82b2c677f319169ff49168df3274d4b3de636d2f6f25b80",
