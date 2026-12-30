@@ -1,6 +1,6 @@
 {
- "version": "1.3.4",
- "built_at": 1798596565,
+ "version": "1.4.0",
+ "built_at": 1798596586,
  "notes": "安装包与自动更新，监控器显示卡密备注。",
  "files": {
   "index.html": {
