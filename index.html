@@ -1090,6 +1090,14 @@
   .toast{border-radius:10px;box-shadow:var(--shadow-2)}
 
   /* ============ 无边框应用窗口：自绘深色标题栏（pywebview ?app=1 才显示） ============ */
+  /* WebView2 为给 tela 留显存强制软件渲染（--disable-gpu），毛玻璃模糊在软件合成下极耗 CPU、
+     拖动窗口时逐帧重算导致卡顿；客户端窗口内降级为纯半透明底，视觉几乎一致、帧率大幅提升 */
+  html.appwin *,html.appwin *::before,html.appwin *::after{
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  html.appwin.win-dragging *,html.appwin.win-dragging *::before,html.appwin.win-dragging *::after{
+    animation:none!important;transition:none!important;
+  }
   .appbar{display:none}
   html.appwin .appbar{display:flex;position:fixed;left:0;top:0;right:0;height:42px;z-index:80;
     align-items:center;background:linear-gradient(180deg,#1c1d24,#17181d);color:#c9ccd4;
@@ -4092,7 +4100,7 @@ async function schedRelease(){
     loadSched();
   }catch(e){ toast('释放失败：' + e.message); }
 }
-setInterval(() => { try { loadSched(); } catch(_){} }, 2000);
+setInterval(() => { if (!document.hidden && !document.documentElement.classList.contains('win-dragging')){ try { loadSched(); } catch(_){} } }, 5000);
 
 /* ---------- 设置页 ---------- */
 
@@ -5040,7 +5048,7 @@ $('jobBtn').onclick = (e) => { e.stopPropagation(); toggleJobPop(); };
 document.addEventListener('click', (e) => {
   if (jobOpen && !e.target.closest('#jobPop') && !e.target.closest('#jobBtn')) toggleJobPop(false);
 });
-loadJobs(); setInterval(loadJobs, 2000);
+loadJobs(); setInterval(() => { if (!document.hidden && !document.documentElement.classList.contains('win-dragging')) loadJobs(); }, 5000);
 
 const ping = () => fetch('/api/ping', {method:'POST'}).catch(()=>{});
 ping(); setInterval(ping, 20000);
@@ -7680,6 +7688,13 @@ lbBind();
     $('abMax').onclick = toggleMax;
     $('abDrag').ondblclick = toggleMax;
     $('abClose').onclick = () => { try { a.close_window(); } catch(_){} };
+    // 拖动窗口期间打标记：暂停动画与高频轮询，软件渲染下不卡
+    const root = document.documentElement;
+    let dragTimer = null;
+    const dragEnd = () => { clearTimeout(dragTimer); dragTimer = setTimeout(() => root.classList.remove('win-dragging'), 120); };
+    $('abDrag').addEventListener('pointerdown', () => { root.classList.add('win-dragging'); dragEnd(); });
+    window.addEventListener('pointerup', dragEnd);
+    window.addEventListener('blur', () => root.classList.remove('win-dragging'));
   };
   if (api()) bind(); else window.addEventListener('pywebviewready', bind);
 })();
