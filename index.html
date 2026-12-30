@@ -2584,6 +2584,10 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
                 <div class="ocRepBox" id="ocRepBox">
                   <div class="ocSub">选一条对标爆款片 → 拆出镜头顺序、时长与台词 → 换自己的素材，直接用对标原声（台词/节奏/配乐都是爆款的）重新出片。全本地 ffmpeg + 本地 ASR，不消耗积分。</div>
                   <div class="ocRepRow">
+                    <input id="ocRepUrl" class="ocInp" style="flex:1;min-width:0" placeholder="没有本地视频？粘贴视频链接（抖音 / 快手 / 小红书 / B站…），自动下载原视频到本地">
+                    <button class="ocBtn mini" id="ocRepFetch" type="button">⬇ 取原视频</button>
+                  </div>
+                  <div class="ocRepRow">
                     <input id="ocRepVideo" class="ocInp" style="flex:1;min-width:0" placeholder="参考视频路径（如爆款001.mp4），可点右边选文件">
                     <button class="ocBtn mini" id="ocRepPick" type="button">＋ 选对标视频…</button>
                   </div>
@@ -2755,6 +2759,16 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
             <div class="ds" id="cwdText" title="">—</div>
           </div>
         </div>
+        <div class="settingrow">
+          <div class="em" style="width:34px;height:34px;border-radius:9px;background:var(--accent-soft);
+               color:var(--accent-text);display:flex;align-items:center;justify-content:center;flex:none">🗂</div>
+          <div class="bd">
+            <div class="nm">内容工作区</div>
+            <div class="ds" id="wsRootText" title="">—</div>
+            <div class="ds" style="font-size:12px;opacity:.72">短剧工作台 / 一刀不剪的项目和素材都存这里；默认本机 D://AfuSolo工作区，可改到任意本地目录</div>
+          </div>
+          <button class="minibtn" id="wsRootPick" title="选择文件夹">更改…</button>
+        </div>
 
         <div class="settingrow">
           <div class="em" style="width:34px;height:34px;border-radius:9px;background:var(--accent-soft);
@@ -2903,6 +2917,29 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 </div>
 
 <script>
+/* ---------- 前端未捕获报错自动回传 NAS（同错最多 5 次，服务端也限次） ---------- */
+(function(){
+  const _seen = new Map();
+  function _send(kind, msg, detail){
+    try{
+      const m = String(msg || '').slice(0, 300);
+      if (!m) return;
+      const key = kind + '|' + m.replace(/\d+/g, '#').slice(0, 120);
+      const n = (_seen.get(key) || 0);
+      if (n >= 5) return;
+      _seen.set(key, n + 1);
+      fetch('/api/client-error', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({kind: kind, message: m, detail: String(detail || '').slice(0, 2000), context: location.hash || ''})}).catch(()=>{});
+    }catch(_){}
+  }
+  window.addEventListener('error', (e) => {
+    _send('js', (e && e.message) || 'script error', (e && e.error && e.error.stack) || ((e && e.filename) ? (e.filename + ':' + e.lineno) : ''));
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    const r = e && e.reason;
+    _send('js-reject', (r && (r.message || String(r))) || 'unhandled rejection', (r && r.stack) || '');
+  });
+})();
 const $ = (id) => document.getElementById(id);
 const main = $('main'), feed = $('feed');
 
@@ -3221,6 +3258,8 @@ function renderState(){
   const cwd = S.cwd || '';
   const cwdEl = $('cwdText');
   cwdEl.textContent = cwd || '—'; cwdEl.title = cwd;
+  const wsEl = $('wsRootText');
+  if (wsEl){ const w = S.workspace || ''; wsEl.textContent = w || '—'; wsEl.title = w; }
   // 上下文用量
   const used = Number(S.context_used || 0), win = Number(S.context_window || 32768);
   const pct = win > 0 ? Math.round(used / win * 100) : 0;
@@ -3839,6 +3878,20 @@ async function loadSkills(){
   });
 }
 
+if ($('wsRootPick')) $('wsRootPick').onclick = async () => {
+  try{
+    const r = await fetch('/api/pick_dir', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({title:'选择内容工作区目录'})}).then(x=>x.json());
+    if (!r || !r.ok || !r.path){
+      if (r && !r.cancelled) toast('选目录失败：' + ((r && r.error) || '未知错误'));
+      return;
+    }
+    const s2 = await fetch('/api/workspace', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({root: r.path})}).then(x=>x.json());
+    if (s2 && s2.ok){ S.workspace = s2.root; renderState(); toast('内容工作区已改为：' + s2.root); }
+    else toast('修改失败：' + ((s2 && s2.error) || '未知错误'));
+  }catch(e){ toast('修改失败：' + e.message); }
+};
 $('pathAdd').onclick = () => { skillExtraDirs.push(''); renderPathRows();
   $('pathRows').querySelectorAll('input').item(skillAllDirs.length + skillExtraDirs.length - 1)?.focus(); };
 $('pathSave').onclick = async () => {
@@ -9734,8 +9787,33 @@ async function ocSaveField(key, val){
       if (r && r.ok && r.path){
         if ($('ocRepVideo')) $('ocRepVideo').value = r.path;
         ocToast('已选对标视频：'+String(r.path).split(/[\\/]/).pop());
+      } else if (!(r && r.cancelled)){
+        ocToast('选文件失败：' + ((r && r.error) || '未知错误'));
       }
     }catch(e){ ocToast('选择失败：'+e.message); }
+  };
+  if ($('ocRepFetch')) $('ocRepFetch').onclick = async () => {
+    const url = ($('ocRepUrl') && $('ocRepUrl').value.trim()) || '';
+    if (!url){ ocToast('先粘贴一个视频链接'); return; }
+    const p = (OC.data && OC.data.project) || {};
+    const btn = $('ocRepFetch'), oldTxt = btn.textContent;
+    btn.disabled = true; btn.textContent = '取原视频中…';
+    if ($('ocRepMsg')) $('ocRepMsg').textContent = '正在解析链接并下载原视频到本地（首次可能稍慢）…';
+    try{
+      const r = await fetch('/api/onecut/replica/fetch-link',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({project:p.name || '', url:url})}).then(x=>x.json());
+      if (r && r.ok && r.path){
+        if ($('ocRepVideo')) $('ocRepVideo').value = r.path;
+        const nm = r.title || String(r.path).split(/[\\/]/).pop();
+        if ($('ocRepMsg')) $('ocRepMsg').textContent = '原视频已取到本地：' + nm + '（可点「拆时间轴」）';
+        ocToast('原视频已取到本地：' + nm);
+      } else {
+        const msg = (r && r.error) || '取原视频失败';
+        if ($('ocRepMsg')) $('ocRepMsg').textContent = msg;
+        ocToast(msg);
+      }
+    }catch(e){ ocToast('取原视频失败：'+e.message); }
+    finally { btn.disabled = false; btn.textContent = oldTxt; }
   };
   if ($('ocRepAnalyze')) $('ocRepAnalyze').onclick = async () => {
     const p = (OC.data && OC.data.project) || {};
