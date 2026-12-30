@@ -1797,6 +1797,14 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
   .depLockItem .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .depLockItem .sz{flex:none;font-size:11px;color:var(--muted)}
   .depLockItem.ok .nm{color:var(--muted)}
+  .depLockGrp{font-size:11px;color:var(--muted);letter-spacing:.3px;margin:8px 0 2px;padding-left:2px;font-weight:600}
+  .depLockGrp:first-child{margin-top:0}
+  .depLockItem{cursor:default}
+  .depLockItem.miss{cursor:pointer}
+  .depLockItem.miss:hover{border-color:var(--accent)}
+  .depLockItem .rt{font-size:10px;color:var(--accent-text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;flex:none;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .depLockItem .go{font-size:11px;color:var(--accent-text);border:1px solid var(--accent);border-radius:6px;padding:2px 8px;flex:none;background:transparent;cursor:pointer}
+  .depLockItem .go:hover{background:var(--accent);color:#fff}
   .depLockBar{display:none;height:6px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:10px 0 6px}
   .depLockBar.on{display:block}
   .depLockBar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#6fb7ff);transition:width .35s}
@@ -11098,13 +11106,39 @@ function depPaint(){
       card.querySelector('.depLockTitle').textContent = '「' + (f.name || it.fid) + '」依赖未部署';
       const deps = f.deps || [];
       const list = card.querySelector('.depLockList');
-      list.innerHTML = deps.map(d => {
-        const ok = !!d.ready;
-        const tip = ok ? (d.items || []).map(x => x.detail).filter(Boolean).join(' · ') : (d.reason || '');
-        return '<div class="depLockItem ' + (ok ? 'ok' : 'miss') + '" title="' + esc(tip || '') + '">' +
-          '<span class="st"></span><span class="nm">' + esc(d.name) + '</span>' +
-          (d.size ? '<span class="sz">' + esc(d.size) + '</span>' : '') + '</div>';
-      }).join('');
+      // 逐项展示：把每个 dep 的模型/引擎 parts 展开，标注所属路线；本机已有打钩，缺的可单项部署
+      let html = '';
+      const seenRoute = {};
+      for (const d of deps){
+        const parts = (d.parts || []).filter(p => p.installable !== false);
+        if (!parts.length){
+          const ok = !!d.ready;
+          const rt = d.route || (d.hardware ? '硬件' : '');
+          if (rt && !seenRoute[rt]){ seenRoute[rt] = 1; html += '<div class="depLockGrp">' + esc(rt) + '</div>'; }
+          html += '<div class="depLockItem ' + (ok ? 'ok' : 'miss') + '" title="' + esc(d.reason || '') + '">' +
+            '<span class="st"></span><span class="nm">' + esc(d.name) + '</span>' +
+            (d.size ? '<span class="sz">' + esc(d.size) + '</span>' : '') + '</div>';
+          continue;
+        }
+        for (const p of parts){
+          const rt = p.route || d.route || '';
+          const head = (d.hardware === false && rt && !seenRoute[rt]);
+          if (head){ seenRoute[rt] = 1; html += '<div class="depLockGrp">' + esc(rt) + '</div>'; }
+          const ok = !!p.ready;
+          const tip = ok ? '本机已就绪' : (p.detail || '未部署');
+          html += '<div class="depLockItem ' + (ok ? 'ok' : 'miss') + '" data-part="' + esc(p.id) + '" title="' + esc(tip) + '">' +
+            '<span class="st"></span><span class="nm">' + esc(p.label) + '</span>' +
+            (p.size ? '<span class="sz">' + esc(p.size) + '</span>' : '') +
+            (ok ? '' : '<button class="go" type="button" data-part="' + esc(p.id) + '">部署</button>') + '</div>';
+        }
+      }
+      list.innerHTML = html;
+      list.querySelectorAll('.depLockItem.miss').forEach(el => {
+        const pid = el.dataset.part;
+        const btn = el.querySelector('.go');
+        const fire = (ev) => { if (ev) ev.stopPropagation(); if (pid) depInstallParts([pid]); };
+        if (btn) btn.onclick = fire; else el.onclick = fire;
+      });
       const canAuto = deps.some(d => !d.ready && d.installable);
       const hasMissing = deps.some(d => !d.ready);
       const go = card.querySelector('.depLockGo');
@@ -11311,6 +11345,32 @@ async function depInstall(fid){
   }
 }
 
+async function depInstallParts(ids){
+  if (DEP.busy || !ids || !ids.length) return;
+  DEP.busy = true;
+  depPaint();
+  try {
+    const r = await fetch('/api/deps/install', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parts: ids }) });
+    const d = await r.json();
+    if (!d.ok){
+      DEP.busy = false;
+      toast(d.error || '部署启动失败');
+      if (d.job && d.job.state === 'running'){ DEP.job = d.job; depPoll(); }
+      depPaint();
+      return;
+    }
+    if (d.already){ DEP.busy = false; await depLoad(true); return; }
+    DEP.job = d.job || { feature: '', state: 'running', pct: 0, msg: '准备中…' };
+    if (d.notes && d.notes.length) toast(d.notes[0]);
+    depPaint();
+    depPoll();
+  } catch(e){
+    DEP.busy = false;
+    toast('部署启动失败：' + e.message);
+    depPaint();
+  }
+}
+
 async function depInstallAll(){
   if (DEP.busy) return;
   DEP.busy = true;
@@ -11349,7 +11409,7 @@ function depPoll(){
       DEP.busy = false;
       const st = DEP.job && DEP.job.state;
       if (st === 'done'){
-        toast('✅ 依赖部署完成，板块已解锁');
+        toast((DEP.job && DEP.job.only_parts && DEP.job.only_parts.length) ? '✅ 所选部署项已完成' : '✅ 依赖部署完成，板块已解锁');
         $('depUpdMsg').textContent = '✅ 部署完成，正在刷新状态…';
         await depLoad(true);
         DEP.job = null;
