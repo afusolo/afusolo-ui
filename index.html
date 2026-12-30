@@ -11343,6 +11343,7 @@ async function depLoad(force){
     if (d && d.ok){
       DEP.data = d;
       if (d.job && d.job.state === 'running'){ DEP.job = d.job; DEP.busy = true; if (!DEP.timer) depPoll(); }
+      else if (force){ DEP.job = null; DEP.busy = false; }  // 「重新检测」清掉已结束的旧 job（含历史失败红叉）
       try { depCheckUpdate(); } catch(_){}
     }
   } catch(_){}
@@ -11390,25 +11391,30 @@ function depPartsFeature(ids){
 async function depInstallParts(ids){
   if (DEP.busy || !ids || !ids.length) return;
   DEP.busy = true;
+  const feat0 = depPartsFeature(ids);
+  // 乐观先亮进度条：点击即显示，避免旧引擎瞬间报错时"看不到进度条"
+  DEP.job = { feature: feat0, features: feat0 ? [feat0] : [], state: 'running', pct: 2, msg: '正在启动部署…', only_parts: ids };
   depPaint();
   try {
-    const feat = depPartsFeature(ids);
+    const feat = feat0;
     const r = await fetch('/api/deps/install', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parts: ids, feature: feat }) });
     const d = await r.json();
     if (!d.ok){
       DEP.busy = false;
       toast(d.error || '部署启动失败');
       if (d.job && d.job.state === 'running'){ DEP.job = d.job; depPoll(); }
+      else DEP.job = null;
       depPaint();
       return;
     }
-    if (d.already){ DEP.busy = false; await depLoad(true); return; }
-    DEP.job = d.job || { feature: '', state: 'running', pct: 0, msg: '准备中…' };
+    if (d.already){ DEP.busy = false; DEP.job = null; await depLoad(true); return; }
+    DEP.job = d.job || { feature: feat, features: feat ? [feat] : [], state: 'running', pct: 2, msg: '准备中…', only_parts: ids };
     if (d.notes && d.notes.length) toast(d.notes[0]);
     depPaint();
     depPoll();
   } catch(e){
     DEP.busy = false;
+    DEP.job = null;
     toast('部署启动失败：' + e.message);
     depPaint();
   }
