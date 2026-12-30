@@ -1987,6 +1987,7 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
     <div class="foot">
       <span class="tok" id="tokenChip">0 tok</span>
       <button id="themeBtn" title="切换深色/浅色主题">🌙</button>
+      <button id="restartBtn" title="重启客户端并自动更新到最新版本">⟳ 重启</button>
       <button id="quitBtn">退出</button>
     </div>
   </aside>
@@ -5047,6 +5048,31 @@ $('barFile').onclick = async () => {
     $('themeBtn').textContent = next === 'dark' ? '☀' : '🌙';
   };
 })();
+
+async function restartClient(){
+  let st = {};
+  try { st = await (await fetch('/api/restart/status', {cache:'no-store'})).json(); } catch(_){}
+  const tasks = st.tasks || [];
+  let ok = true;
+  if (tasks.length){
+    const list = tasks.slice(0,5).map(t => '• [' + esc(t.kind) + '] ' + esc(t.name || t.detail || '')).join('\n');
+    ok = await appConfirm('当前有任务正在运行',
+      '重启会中断下面这些任务，并自动更新到最新版本：\n' + list +
+      '\n\n点「仍要重启」立即重启，点「取消」让任务继续跑完。', '仍要重启');
+  } else {
+    ok = await appConfirm('重启客户端', '将退出并重新拉起客户端，同时自动检查并更新到最新版本，大约几秒钟。', '立即重启');
+  }
+  if (!ok) return;
+  try {
+    const r = await fetch('/api/restart', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({force: true})});
+    const d = await r.json();
+    if (d && !d.ok){ toast('重启失败：' + (d.error || '未知错误')); return; }
+  } catch(e){ /* 服务已退出属正常 */ }
+  document.body.innerHTML = '<p style="padding:60px 20px;text-align:center;color:#888">' +
+    '正在重启客户端并更新… 几秒后会自动重新打开。</p>';
+}
+$('restartBtn').onclick = () => restartClient();
 
 $('quitBtn').onclick = () => {
   fetch('/api/quit', {method:'POST'}).catch(()=>{});
