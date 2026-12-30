@@ -1933,7 +1933,7 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 </div>
 <div class="app">
   <aside class="sidebar" id="sidebar">
-    <div class="brand" id="brandBtn" title="点开：授权监控器 / 任务调度台">
+    <div class="brand" id="brandBtn" title="点开：任务调度台">
       <div class="brandTop">
         <img src="/icon.png" alt="">
         <b>AfuSolo</b><span class="updBadge" id="updBadge"><i></i>有版本更新</span><span id="verTag">v1.3</span><i class="brandCaret">›</i>
@@ -4929,6 +4929,10 @@ document.querySelectorAll('.navitem').forEach(n => {
   n.onclick = () => { showView(n.dataset.view); $('sidebar').classList.remove('open'); };
 });
 { const bb = $('brandBtn'); if (bb) bb.onclick = () => brandClick(); }
+// 授权监控器是服务端功能：仅服务端（非客户端桌面窗口）在头像提示里带它
+if (!document.documentElement.classList.contains('appwin')){
+  const bb = $('brandBtn'); if (bb) bb.title = '点开：授权监控器 / 任务调度台';
+}
 function brandClick(){
   if (typeof UPD !== 'undefined' && UPD.has){ updShow(); return; }
   showView('board'); $('sidebar').classList.remove('open');
@@ -11504,13 +11508,23 @@ async function updApply(){
     const r = await fetch('/api/ui/apply', { method: 'POST' });
     const d = await r.json();
     if (!d || !d.ok) throw new Error((d && d.error) || '无法启动更新');
-    // 轮询后端下载进度，实时推进度条
-    let ticks = 0;
-    while (ticks++ < 600){
+    // 轮询后端下载进度，实时推进度条；前端加总超时兜底，避免永久"更新中…"
+    const started = Date.now(), MAX_WAIT = 180000;
+    let lastPct = -1, idleTicks = 0, badPolls = 0;
+    while (Date.now() - started < MAX_WAIT){
       await new Promise(ok => setTimeout(ok, 300));
-      let p = {};
-      try { p = await (await fetch('/api/ui/apply/progress')).json(); } catch(_){ continue; }
-      updBar(p.pct || 0, p.msg || '');
+      let p = null;
+      try {
+        const pr = await fetch('/api/ui/apply/progress');
+        if (!pr.ok) badPolls++;
+        p = await pr.json();
+        if (!p || typeof p.state !== 'string') badPolls++; else badPolls = 0;
+      } catch(_){ badPolls++; continue; }
+      // 旧版客户端 exe 没有进度查询接口 → 别无限转圈，明确提示更新 exe 本体
+      if (badPolls >= 8) throw new Error('客户端程序较旧，请更新 AfuSolo.exe 本体后再试');
+      const pct = p.pct || 0, msg = p.msg || '正在连接更新源…';
+      if (pct <= lastPct) idleTicks++; else { idleTicks = 0; lastPct = pct; }
+      updBar(pct, idleTicks > 40 ? (msg + ' · 网络较慢，正在切换线路') : msg);
       if (p.state === 'done'){
         $('updMsg').textContent = '更新完成，正在刷新…';
         UPD.has = false; updPaint();
@@ -11521,7 +11535,7 @@ async function updApply(){
         throw new Error(p.msg || p.error || '更新失败');
       }
     }
-    throw new Error('更新超时，请重试');
+    throw new Error('更新超时，请检查网络后重试');
   } catch(e){
     $('updMsg').textContent = '更新失败：' + (e.message || '网络错误');
     $('updGo').disabled = false; $('updGo').textContent = '重试更新';
