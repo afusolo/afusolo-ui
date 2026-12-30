@@ -1,7 +1,7 @@
 {
- "version": "1.4.9",
- "built_at": 1798615854,
- "notes": "优化混剪流程，修复对标复刻取原片和选视频相关问题。",
+ "version": "1.5.0",
+ "built_at": 1798620483,
+ "notes": "优化运行稳定性，修复若干问题。",
  "files": {
   "index.html": {
    "sha256": "7addb181afad63f59a7ff09cb13ec3945290c60f43bc7ef144b7ac39eb9faad9",
