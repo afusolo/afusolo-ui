@@ -11159,7 +11159,7 @@ function depPaint(){
 
 function depPaintJob(el, f){
   const job = DEP.job;
-  const mine = !!(job && (job.feature === f.id || (job.deps || []).indexOf(f.id) >= 0));
+  const mine = !!(job && (job.feature === f.id || (job.features || []).indexOf(f.id) >= 0 || (job.deps || []).indexOf(f.id) >= 0));
   const bar = el.querySelector('.depLockBar');
   const msg = el.querySelector('.depLockMsg');
   const go = el.querySelector('.depLockGo');
@@ -11349,12 +11349,25 @@ async function depInstall(fid){
   }
 }
 
+function depPartsFeature(ids){
+  // 反查这些 part 属于哪个板块，传给后端让进度条归属正确（兼容新旧引擎）
+  const want = new Set(ids || []);
+  for (const fid of Object.keys((DEP.data && DEP.data.features) || {})){
+    const f = DEP.data.features[fid];
+    for (const did of (f.deps || [])){
+      const d = (DEP.data.deps || {})[did];
+      if (d && (d.parts || []).some(p => want.has(p.id))) return fid;
+    }
+  }
+  return '';
+}
 async function depInstallParts(ids){
   if (DEP.busy || !ids || !ids.length) return;
   DEP.busy = true;
   depPaint();
   try {
-    const r = await fetch('/api/deps/install', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parts: ids }) });
+    const feat = depPartsFeature(ids);
+    const r = await fetch('/api/deps/install', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parts: ids, feature: feat }) });
     const d = await r.json();
     if (!d.ok){
       DEP.busy = false;
