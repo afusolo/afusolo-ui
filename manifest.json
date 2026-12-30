@@ -1,7 +1,7 @@
 {
- "version": "1.4.5",
- "built_at": 1798601964,
- "notes": "优化重启指引与启动器升级流程。",
+ "version": "1.4.6",
+ "built_at": 1798602880,
+ "notes": "部署自动测速选择最快线路，提升下载速度。",
  "files": {
   "index.html": {
    "sha256": "039067a34a7cfac15ad2de9e1d4b53743e37690782271bd7631add2d7f16d0ee",
