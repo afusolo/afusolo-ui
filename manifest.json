@@ -1,7 +1,7 @@
 {
- "version": "1.6.1",
- "built_at": 1798650459,
- "notes": "补充依赖部署入口；人物与场景支持一键生成设定图。",
+ "version": "1.6.2",
+ "built_at": 1798679818,
+ "notes": "修复客户端更新失败；界面更新改走国内镜像。",
  "files": {
   "index.html": {
    "sha256": "bf75e87a8796ab2e438239693ade9909b1cc5de04f93c9efb4ef8f55eb777027",
