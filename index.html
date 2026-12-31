@@ -201,7 +201,7 @@
   .who{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-bottom:5px}
   .who img{width:18px;height:18px}
   .msg.user .who{justify-content:flex-end}
-  .bubble{white-space:pre-wrap;word-break:break-word}
+  .bubble{white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
   .msg.assistant .bubble{padding:2px 2px}   /* WorkBuddy 式：助手正文不带气泡框 */
   .msg.user .bubble{background:var(--accent-soft);border:1px solid transparent;
                     border-radius:12px;padding:10px 14px;margin-left:auto;max-width:88%}
@@ -1605,6 +1605,9 @@ input.ocInp:focus,select.ocSel:focus,textarea.ocInp:focus{border-color:var(--acc
 .shTitle{font-size:14px;font-weight:600;color:var(--text)}
 .shSub{font-size:12px;color:var(--muted);line-height:1.6;word-break:break-word}
 .shSub b{color:var(--text);font-weight:500}
+.shProg{display:flex;align-items:center;gap:9px;margin:9px 0 3px;font-size:12px;color:var(--text);white-space:nowrap}
+.shProgBar{flex:1;min-width:80px;height:9px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}
+.shProgBar i{display:block;height:100%;border-radius:5px;background:var(--accent);transition:width .6s ease}
 .shFree{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;height:100%;min-height:64px;justify-content:center;text-align:center;line-height:1.7}
 .schedGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .smdCard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 14px;display:flex;gap:11px;align-items:flex-start;min-width:0}
@@ -3950,7 +3953,7 @@ function schedMiniPaint(d){
     : (h ? ((h.icon ? h.icon + ' ' : '') + h.module_name + ' · 占用中') : 'GPU 空闲 · 可调度');
   $('bmEl').textContent = h ? schedClock(h.elapsed) : '';
   $('bmTask').textContent = !g.available ? '当前机器没有 NVIDIA 显卡'
-    : (h ? (h.task || 'GPU 任务进行中') : '当前没有板块在占用 GPU');
+    : (h ? ((h.task || 'GPU 任务进行中') + (h.progress != null ? (' · ' + (h.stage ? h.stage + ' ' : '') + Math.round(h.progress) + '%') : '')) : '当前没有板块在占用 GPU');
   $('bmMet').innerHTML = g.available
     ? '<span>U <b>' + Math.round(g.util || 0) + '%</b></span><span>M <b>' + Math.round(g.mem_used || 0) + '/' + Math.round(g.mem_total || 0) + 'M</b></span><span>T <b>' + Math.round(g.temp || 0) + '\u00b0</b></span>'
     : '';
@@ -3966,8 +3969,10 @@ function deskPaint(d){
   $('dkMod').textContent = !g.available ? '无显卡' : (h ? ((h.icon ? h.icon + ' ' : '') + h.module_name) : '空闲');
   $('dkSince').textContent = h ? ('自 ' + (h.since_text || '—') + ' 开始') : '没有板块占用';
   $('dkTask').textContent = !g.available ? '未检测到 NVIDIA 显卡'
-    : (h ? (h.module_name + ' · ' + (h.task || 'GPU 任务')) : '等待任务…');
-  $('dkProg').textContent = h ? (h.auto ? '自动登记占用' : '程序申请占用 · 结束后自动释放') : '';
+    : (h ? (h.module_name + ' · ' + (h.task || 'GPU 任务') + (h.progress != null ? (' · ' + Math.round(h.progress) + '%') : '')) : '等待任务…');
+  $('dkProg').textContent = h ? (h.progress != null
+    ? ('进度 ' + Math.round(h.progress) + '%' + (h.stage ? ' · ' + h.stage : '') + (h.eta ? ' · 预计剩 ' + Math.round(h.eta) + ' 秒' : ''))
+    : (h.auto ? '自动登记占用' : '程序申请占用 · 结束后自动释放')) : '';
   $('dkUtil').textContent = g.available ? Math.round(g.util || 0) + '%' : '—';
   $('dkMem').textContent = g.available ? Math.round(g.mem_used || 0) + 'M' : '—';
   $('dkMemS').textContent = g.available ? ('总显存 ' + (Math.round(g.mem_total || 0) / 1024).toFixed(1) + ' GB') : '';
@@ -4128,9 +4133,10 @@ function schedPaint(d){
   if (d.holder){
     const h = d.holder;
     hb.classList.add('busy');
+    const pg = (h.progress != null) ? ('<div class="shProg"><div class="shProgBar"><i style="width:' + Math.max(0, Math.min(100, h.progress)) + '%"></i></div><span>' + Math.round(h.progress) + '%' + (h.stage ? ' · ' + esc(h.stage) : '') + (h.eta ? ' · 预计剩 ' + Math.round(h.eta) + ' 秒' : '') + '</span></div>') : '';
     hb.innerHTML = '<div class="shTop"><div class="shIcon">' + esc(h.icon || '🎮') + '</div>' +
       '<div><div class="shTitle">' + esc(h.module_name) + ' · 正在占用 GPU</div>' +
-      '<div class="shSub">' + esc(h.activity || h.task || 'GPU 任务') + '</div></div></div>' +
+      '<div class="shSub">' + esc(h.activity || h.task || 'GPU 任务') + '</div></div></div>' + pg +
       '<div class="shSub">开始于 <b>' + esc(h.since_text || '—') + '</b> · 已占用 <b>' + esc(schedFmt(h.elapsed)) + '</b>' + (h.auto ? ' · 检测到自动登记' : '') + '</div>' +
       '<div><button class="btn" id="schedRelBtn" type="button">强制释放占用</button></div>';
     const b = $('schedRelBtn'); if (b) b.onclick = schedRelease;
@@ -4170,7 +4176,7 @@ async function schedRelease(){
     loadSched();
   }catch(e){ toast('释放失败：' + e.message); }
 }
-setInterval(() => { if (!document.hidden && !document.documentElement.classList.contains('win-dragging')){ try { loadSched(); } catch(_){} } }, 5000);
+setInterval(() => { if (!document.hidden && !document.documentElement.classList.contains('win-dragging')){ try { loadSched(); } catch(_){} } }, 2500);
 
 /* ---------- 设置页 ---------- */
 
