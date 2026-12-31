@@ -1,11 +1,11 @@
 {
- "version": "1.6.5",
- "built_at": 1798699341,
+ "version": "1.6.6",
+ "built_at": 1798703881,
  "notes": "",
  "files": {
   "index.html": {
-   "sha256": "ae1a31d93ef5e501af9f6bd4da508d332c0553c3ca016565d086c1d51572f179",
-   "size": 577548
+   "sha256": "4299ba122244c3e29838b20dfd94987225a994c4d73224028acf628d8d19d100",
+   "size": 578478
   },
   "pico.min.css": {
    "sha256": "fbc9a63fc9fc9f72d12fd7fc9806e11fa9f77ae4f9cad146b27003a1119ba3db",
