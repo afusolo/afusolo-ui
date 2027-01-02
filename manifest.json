@@ -1,11 +1,11 @@
 {
- "version": "1.7.1",
- "built_at": 1798785084,
- "notes": "",
+ "version": "1.7.3",
+ "built_at": 1798896305,
+ "notes": "短剧工作台改版：四步导航与进度、镜头搜索定位，左侧助手可直接操作界面",
  "files": {
   "index.html": {
-   "sha256": "e3aff30ffc9317ec1a6bccc2388d68d130ec77f17fc798ca8f8dce348e99238b",
-   "size": 586653
+   "sha256": "77c29af53e3a8109b2f53e7dbc33cdbb9fa6a9666364208519e1aa77539d615e",
+   "size": 617622
   },
   "pico.min.css": {
    "sha256": "fbc9a63fc9fc9f72d12fd7fc9806e11fa9f77ae4f9cad146b27003a1119ba3db",
